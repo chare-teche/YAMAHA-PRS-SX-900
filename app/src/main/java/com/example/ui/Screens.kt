@@ -728,6 +728,25 @@ private fun SettingsPage(vm: ArrangerViewModel, s: UiState) {
             modifier = Modifier.padding(top = 4.dp)
         )
 
+        SectionTitle("SKIN")
+        Row(Modifier.fillMaxWidth().height(42.dp)) {
+            for (i in Skins.ALL.indices) {
+                PanelButton(
+                    text = Skins.ALL[i].name,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.skin == i,
+                    activeColor = Pal.gold,
+                    fontSize = 9f
+                ) { vm.setSkin(i) }
+            }
+        }
+        Text(
+            text = "Skins change the colours of the whole panel. They are drawn by the app itself, so switching is instant.",
+            color = Pal.dim,
+            fontSize = fsp(8f),
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+
         SectionTitle("AUDIO")
         Row(Modifier.fillMaxWidth().height(42.dp)) {
             for (i in 0 until Tone.COUNT) {

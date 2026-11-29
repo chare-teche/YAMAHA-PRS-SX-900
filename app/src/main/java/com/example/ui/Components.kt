@@ -55,23 +55,64 @@ import kotlin.math.sin
  * Workstation colour palette: deep black/charcoal chassis, dark navy panels,
  * electric blue active illumination, and metallic gold accents.
  */
+/** One colour scheme. All skins are drawn by code (no picture files), so they are small and switch instantly. */
+class SkinDef(
+    val name: String,
+    val bg: Long, val panel: Long, val panel2: Long, val navyDeep: Long, val navyMid: Long, val edge: Long,
+    val gold: Long, val goldBright: Long, val blue: Long, val blueGlow: Long,
+    val chassisTop: Long, val chassisMid: Long, val chassisBottom: Long,
+    val keyTop: Long, val keyBottom: Long
+)
+
+object Skins {
+    val ALL = listOf(
+        SkinDef("STUDIO DARK",
+            0xFF06070A, 0xFF0E1626, 0xFF142138, 0xFF0A1020, 0xFF13223D, 0xFF2B3A55,
+            0xFFE2BE6A, 0xFFFFD875, 0xFF2997FF, 0xFF66BAFF,
+            0xFF1A2334, 0xFF0C1018, 0xFF06070A, 0xFF222B3D, 0xFF10141C),
+        SkinDef("PEARL GOLD",
+            0xFF0A0806, 0xFF1D1710, 0xFF2A2117, 0xFF14100B, 0xFF30251A, 0xFF5A4630,
+            0xFFD9B26A, 0xFFFFE0A0, 0xFFE8963A, 0xFFFFC27A,
+            0xFF2E2418, 0xFF17110B, 0xFF0A0806, 0xFF3A2F22, 0xFF1A140E),
+        SkinDef("CARBON BLUE",
+            0xFF020406, 0xFF0A1018, 0xFF101A26, 0xFF050A10, 0xFF0C1826, 0xFF1F3550,
+            0xFF9FB8D0, 0xFFD6ECFF, 0xFF00B8FF, 0xFF6FE0FF,
+            0xFF141C28, 0xFF080C12, 0xFF020406, 0xFF1B2636, 0xFF0A1018)
+    )
+}
+
+/** Live colours. Changing the skin updates every screen that reads them. */
 object Pal {
-    val bg = Color(0xFF06070A)
-    val panel = Color(0xFF0E1626)
-    val panel2 = Color(0xFF142138)
-    val navyDeep = Color(0xFF0A1020)
-    val navyMid = Color(0xFF13223D)
-    val edge = Color(0xFF2B3A55)
-    val gold = Color(0xFFE2BE6A)
-    val goldBright = Color(0xFFFFD875)
-    val blue = Color(0xFF2997FF)
-    val blueGlow = Color(0xFF66BAFF)
+    var bg by mutableStateOf(Color(0xFF06070A))
+    var panel by mutableStateOf(Color(0xFF0E1626))
+    var panel2 by mutableStateOf(Color(0xFF142138))
+    var navyDeep by mutableStateOf(Color(0xFF0A1020))
+    var navyMid by mutableStateOf(Color(0xFF13223D))
+    var edge by mutableStateOf(Color(0xFF2B3A55))
+    var gold by mutableStateOf(Color(0xFFE2BE6A))
+    var goldBright by mutableStateOf(Color(0xFFFFD875))
+    var blue by mutableStateOf(Color(0xFF2997FF))
+    var blueGlow by mutableStateOf(Color(0xFF66BAFF))
+    var chassisTop by mutableStateOf(Color(0xFF1A2334))
+    var chassisMid by mutableStateOf(Color(0xFF0C1018))
+    var chassisBottom by mutableStateOf(Color(0xFF06070A))
+    var keyTop by mutableStateOf(Color(0xFF222B3D))
+    var keyBottom by mutableStateOf(Color(0xFF10141C))
     val orange = Color(0xFFFF8C24)
     val green = Color(0xFF36D982)
     val red = Color(0xFFE84A52)
     val text = Color(0xFFF2F4F8)
     val silver = Color(0xFFB8C2D1)
     val dim = Color(0xFF8893A4)
+
+    fun apply(index: Int) {
+        val k = Skins.ALL[index.coerceIn(0, Skins.ALL.size - 1)]
+        bg = Color(k.bg); panel = Color(k.panel); panel2 = Color(k.panel2); navyDeep = Color(k.navyDeep)
+        navyMid = Color(k.navyMid); edge = Color(k.edge); gold = Color(k.gold); goldBright = Color(k.goldBright)
+        blue = Color(k.blue); blueGlow = Color(k.blueGlow)
+        chassisTop = Color(k.chassisTop); chassisMid = Color(k.chassisMid); chassisBottom = Color(k.chassisBottom)
+        keyTop = Color(k.keyTop); keyBottom = Color(k.keyBottom)
+    }
 }
 
 val LocalScale = compositionLocalOf { 1f }
@@ -95,12 +136,12 @@ fun PanelButton(
     val top = when {
         pressed -> Color(0xFF3E4C66)
         active -> activeColor.copy(alpha = 0.36f)
-        else -> Color(0xFF222B3D)
+        else -> Pal.keyTop
     }
     val bottom = when {
         pressed -> Color(0xFF171E2C)
         active -> Color(0xFF101929)
-        else -> Color(0xFF10141C)
+        else -> Pal.keyBottom
     }
     val borderCol = when {
         pressed -> Pal.gold
@@ -169,8 +210,8 @@ fun HwButton(
     var pressed by remember { mutableStateOf(false) }
     val cb by rememberUpdatedState(onClick)
     val shape = RoundedCornerShape(3.dp)
-    val top = if (pressed) Color(0xFF4A5873) else Color(0xFF283246)
-    val bottom = if (pressed) Color(0xFF1D2433) else Color(0xFF131822)
+    val top = if (pressed) Color(0xFF4A5873) else Pal.keyTop
+    val bottom = if (pressed) Color(0xFF1D2433) else Pal.keyBottom
     val capBorder = if (active) activeColor.copy(alpha = 0.85f) else Color(0xFF44526B)
 
     Column(

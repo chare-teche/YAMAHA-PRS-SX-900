@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -64,6 +65,7 @@ import com.example.viewmodel.UiState
 @Composable
 fun ConsoleApp(vm: ArrangerViewModel) {
     val s by vm.ui.collectAsState()
+    SideEffect { Pal.apply(s.skin) }
     Box(Modifier.fillMaxSize().background(Pal.bg)) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val h = maxHeight
@@ -80,7 +82,7 @@ fun ConsoleApp(vm: ArrangerViewModel) {
 }
 
 private fun bodyBrush(): Brush = Brush.verticalGradient(
-    listOf(Color(0xFF1A2334), Color(0xFF0C1018), Color(0xFF06070A))
+    listOf(Pal.chassisTop, Pal.chassisMid, Pal.chassisBottom)
 )
 
 private fun panelBoxBrush(): Brush = Brush.verticalGradient(

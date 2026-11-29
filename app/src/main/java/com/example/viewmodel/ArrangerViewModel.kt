@@ -83,6 +83,7 @@ data class UiState(
     val chordText: String = "C Maj",
     /** User chord mode: 0 = automatic, 1/2/3 = the chord changes only when that many keys are held. */
     val chordKeys: Int = 0,
+    val skin: Int = 0,
     val kitName: String = "",
     val acmp: Boolean = true,
     val autoFill: Boolean = true,
@@ -184,6 +185,7 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             reverb = prefs.getFloat("reverb", d.reverb),
             tone = prefs.getInt("tone", d.tone).coerceIn(0, 2),
             chordKeys = prefs.getInt("chordKeys", 0).coerceIn(0, 3),
+            skin = prefs.getInt("skin", 0).coerceIn(0, 2),
             regs = regs,
             tempo = Styles.all[0].tempo,
             timeSig = Styles.all[0].timeSig
@@ -448,6 +450,12 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         leftHeld.clear()
         _ui.update { it.copy(chordKeys = n.coerceIn(0, 3), banner = if (n <= 0) "CHORD: AUTO" else "CHORD: " + n + " KEY") }
         save { putInt("chordKeys", n.coerceIn(0, 3)) }
+    }
+
+    fun setSkin(i: Int) {
+        val k = i.coerceIn(0, 2)
+        _ui.update { it.copy(skin = k, banner = "SKIN " + (k + 1)) }
+        save { putInt("skin", k) }
     }
 
     fun toggleLock() = _ui.update { it.copy(panelLock = !it.panelLock, banner = if (!it.panelLock) "PANEL LOCK ON" else "PANEL LOCK OFF") }
