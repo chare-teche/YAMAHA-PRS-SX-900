@@ -570,7 +570,8 @@ fun PianoKeyboard(
     pressed: Set<Int>,
     onDown: (Int, Float) -> Unit,
     onUp: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    realistic: Boolean = false
 ) {
     val down by rememberUpdatedState(onDown)
     val up by rememberUpdatedState(onUp)
@@ -625,7 +626,51 @@ fun PianoKeyboard(
         val h = size.height
         val blackLen = h * blackHeight
 
-        for (k in keys) {
+        if (realistic) {
+            // ---- White keys: clean white, grey separators, soft shade on the left edge ----
+            for (k in keys) {
+                if (k.black) continue
+                val on = k.note in pressed
+                val top = if (on) Color(0xFFBFE0FF) else Color.White
+                val bot = if (on) Color(0xFF7FB8F2) else Color(0xFFF1F1F1)
+                drawRect(Brush.verticalGradient(listOf(top, bot)), Offset(k.x, 0f), Size(k.w, h))
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color(0x30000000), Color.Transparent), startX = k.x, endX = k.x + k.w * 0.10f),
+                    Offset(k.x, 0f), Size(k.w * 0.10f, h)
+                )
+                drawRect(Color(0xFF8A8A8A), Offset(k.x + k.w - 1.5f, 0f), Size(1.5f, h))
+                if (showLabels && k.note % 12 == 0) {
+                    paint.textSize = k.w * 0.30f
+                    drawContext.canvas.nativeCanvas.drawText("C" + (k.note / 12 - 1), k.x + k.w / 2f, h - 12f, paint)
+                }
+            }
+            // ---- Black keys: glossy, bevelled, with a shadow on the white keys ----
+            for (k in keys) {
+                if (!k.black) continue
+                val on = k.note in pressed
+                val bw = k.w
+                drawRect(
+                    Brush.horizontalGradient(listOf(Color(0x55000000), Color.Transparent), startX = k.x + bw, endX = k.x + bw + bw * 0.28f),
+                    Offset(k.x + bw, 0f), Size(bw * 0.28f, blackLen + 4f)
+                )
+                drawRoundRect(
+                    brush = Brush.verticalGradient(listOf(Color(0xFF3C3C3C), Color(0xFF050505))),
+                    topLeft = Offset(k.x, -12f), size = Size(bw, blackLen + 12f), cornerRadius = CornerRadius(7f, 7f)
+                )
+                val inset = bw * 0.10f
+                val faceTop = if (on) Pal.blueGlow else Color(0xFF1C1C1C)
+                val faceBot = if (on) Color(0xFF0A4A8A) else Color(0xFF000000)
+                drawRoundRect(
+                    brush = Brush.verticalGradient(listOf(faceTop, faceBot)),
+                    topLeft = Offset(k.x + inset, -12f), size = Size(bw - inset * 2f, blackLen * 0.88f + 12f), cornerRadius = CornerRadius(5f, 5f)
+                )
+                drawRect(
+                    Brush.verticalGradient(listOf(Color(0x70FFFFFF), Color.Transparent), startY = 0f, endY = blackLen * 0.5f),
+                    Offset(k.x + bw * 0.16f, 0f), Size(bw * 0.32f, blackLen * 0.5f)
+                )
+            }
+        }
+        if (!realistic) for (k in keys) {
             if (k.black) continue
             val on = k.note in pressed
             val left = k.note <= split
@@ -661,7 +706,7 @@ fun PianoKeyboard(
             }
         }
 
-        for (k in keys) {
+        if (!realistic) for (k in keys) {
             if (!k.black) continue
             val on = k.note in pressed
             val top = if (on) Pal.blueGlow else Color(0xFF3A4458)
