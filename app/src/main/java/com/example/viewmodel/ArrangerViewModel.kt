@@ -122,7 +122,8 @@ data class UiState(
     val blackHeight: Float = 0.62f,     // black key length relative to a white key
     val showLabels: Boolean = true,
     val fixedVelocity: Boolean = false,
-    val bufferFrames: Int = 256
+    val bufferFrames: Int = 256,
+    val metro: Boolean = false
 )
 
 class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
@@ -456,6 +457,33 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         val k = i.coerceIn(0, 2)
         _ui.update { it.copy(skin = k, banner = "SKIN " + (k + 1)) }
         save { putInt("skin", k) }
+    }
+
+    private var metroJob: kotlinx.coroutines.Job? = null
+
+    /** Metronome click on the drum channel, at the current tempo. */
+    fun toggleMetro() {
+        val on = !_ui.value.metro
+        metroJob?.cancel()
+        metroJob = null
+        if (on) {
+            metroJob = viewModelScope.launch {
+                var n = 0
+                while (true) {
+                    engine.noteOn(9, if (n % 4 == 0) 34 else 33, 100)
+                    n++
+                    delay(60000L / _ui.value.tempo.coerceAtLeast(30))
+                }
+            }
+        }
+        _ui.update { it.copy(metro = on, banner = if (on) "Metronome ON" else "Metronome OFF") }
+    }
+
+    /** Power button: stops the style and silences every note. */
+    fun panic() {
+        allNotesOff()
+        if (engine.pubRunning) engine.send(Cmd(Op.STOP))
+        _ui.update { it.copy(banner = "ALL SOUND OFF") }
     }
 
     fun toggleLock() = _ui.update { it.copy(panelLock = !it.panelLock, banner = if (!it.panelLock) "PANEL LOCK ON" else "PANEL LOCK OFF") }

@@ -60,13 +60,13 @@ import com.example.viewmodel.UiState
 
 /** Pages that open INSIDE the fixed-size LCD. The LCD never grows: only its content changes. */
 @Composable
-fun LcdPages(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+fun LcdPages(vm: ArrangerViewModel, s: UiState, modifier: Modifier, direct: Boolean = false) {
     val scr = s.screen ?: return
     Box(modifier.pointerInput(Unit) { detectTapGestures { } }) {
         when (scr) {
             Screen.STYLE -> StyleBrowser(vm, s, Modifier.fillMaxSize())
             Screen.VOICE -> VoiceBrowser(vm, s, Modifier.fillMaxSize())
-            Screen.SETTINGS -> MenuLcd(vm, s, Modifier.fillMaxSize())
+            Screen.SETTINGS -> MenuLcd(vm, s, Modifier.fillMaxSize(), direct)
             else -> {
                 val title = when (scr) {
                     Screen.MIXER -> "SLIDER"
@@ -254,8 +254,8 @@ private fun VoiceBrowser(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
 private class MenuEntry(val title: String, val sub: String, val color: Color, val active: Boolean, val action: () -> Unit)
 
 @Composable
-private fun MenuLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
-    var inSetting by remember { mutableStateOf(false) }
+private fun MenuLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, direct: Boolean = false) {
+    var inSetting by remember(direct) { mutableStateOf(direct) }
     var mpage by remember { mutableIntStateOf(0) }
     val pink = Color(0xFFD01457)
     if (inSetting) {
