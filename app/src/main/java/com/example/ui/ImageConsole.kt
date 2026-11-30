@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -53,9 +56,33 @@ fun ImageConsoleApp(vm: ArrangerViewModel) {
         CompositionLocalProvider(LocalScale provides scale) {
             Column(Modifier.fillMaxSize()) {
                 PanelImage(vm, s, Modifier.fillMaxWidth().aspectRatio(PW / PH))
-                KeyboardArea(vm, s, Modifier.fillMaxWidth().weight(1f))
+                ScreenshotKeyboard(vm, s, Modifier.fillMaxWidth().weight(1f))
             }
         }
+    }
+}
+
+/** Full-width glossy keyboard (white keys + glossy black keys) with a thin red line on top. */
+@Composable
+private fun ScreenshotKeyboard(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+    val l = s.keyLayout
+    Column(modifier.background(Color.Black)) {
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFE0102A)))
+        PianoKeyboard(
+            lo = l.lo,
+            hi = l.hi,
+            startIdx = s.startIdx,
+            visible = s.visibleWhites,
+            blackWidth = s.blackWidth,
+            blackHeight = s.blackHeight,
+            showLabels = s.showLabels,
+            split = s.splitNote,
+            pressed = s.pressed,
+            onDown = { n, y -> vm.noteDown(n, y) },
+            onUp = { n -> vm.noteUp(n) },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            realistic = true
+        )
     }
 }
 
@@ -77,8 +104,19 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
                 .clip(RoundedCornerShape(4.dp))
                 .background(Color(0xFF04060A))
         ) {
-            if (s.screen == null) MainPageLcd(vm, s, Modifier.fillMaxSize())
-            else LcdPages(vm, s, Modifier.fillMaxSize())
+            // The LCD gets its own text scale taken from the LCD box itself (not from the whole screen) and ignores the
+            // phone's system font size, so names and values always stay small and inside the display like the real SX900.
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val lcdScale = (maxHeight.value / 82f).coerceIn(0.55f, 1.5f)
+                val d = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalScale provides lcdScale,
+                    LocalDensity provides Density(d.density, 1f)
+                ) {
+                    if (s.screen == null) MainPageLcd(vm, s, Modifier.fillMaxSize())
+                    else LcdPages(vm, s, Modifier.fillMaxSize())
+                }
+            }
         }
 
         // ---- PLAYER row ----

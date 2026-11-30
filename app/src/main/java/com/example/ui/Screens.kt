@@ -111,7 +111,7 @@ private fun PageFrame(
                 text = "  " + title, color = titleColor, fontSize = fsp(8f), fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
             )
-            PanelButton("EXIT", Modifier.width(48.dp).fillMaxHeight(), fontSize = 7f) { onExit() }
+            PanelButton("EXIT", Modifier.width((40f * LocalScale.current).dp).fillMaxHeight(), fontSize = 6.5f) { onExit() }
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(3.dp)) { content() }
     }

@@ -280,7 +280,7 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 LcdCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF3A1414), onClick = { vm.openScreen(Screen.STYLE) }) {
                     Column {
-                        Text(st?.name ?: "Style", color = Pal.text, fontSize = fsp(8f), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(st?.name ?: "Style", color = Pal.text, fontSize = fsp(8f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("tempo " + s.tempo + " bpm", color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1)
                         Text("meter " + s.timeSig + "   " + (st?.category ?: ""), color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
