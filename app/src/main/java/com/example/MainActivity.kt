@@ -13,7 +13,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
-import com.example.ui.ConsoleApp
+import com.example.ui.ImageConsoleApp
 import com.example.viewmodel.ArrangerViewModel
 
 class MainActivity : ComponentActivity() {
@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                     surface = Color(0xFF14161A)
                 )
             ) {
-                ConsoleApp(vm)
+                ImageConsoleApp(vm)
             }
         }
     }

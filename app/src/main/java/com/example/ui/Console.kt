@@ -255,7 +255,7 @@ private fun LcdCell(
 
 /** Main page: style box on the left, the four keyboard parts on the right. Tapping a cell opens its page inside this same LCD. */
 @Composable
-private fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
     val st = Styles.all.getOrNull(s.styleIdx)
     val sec = Sec.values()[if (s.running) s.playingSection else s.targetMain]
     Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFF0C182E), Color(0xFF070E1C))))) {
@@ -529,7 +529,7 @@ private fun StripRow(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
 //  Pitch / Mod wheels + Sustain + Wide Playable Keyboard
 // ----------------------------------------------------------------------
 @Composable
-private fun KeyboardArea(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+internal fun KeyboardArea(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
     val l = s.keyLayout
     val whites = vm.whiteCount(l)
     Row(modifier.background(Color(0xFF06080D))) {
