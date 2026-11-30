@@ -38,10 +38,10 @@ import com.example.viewmodel.Screen
 import com.example.viewmodel.UiState
 import kotlin.math.abs
 
-// The picture res/drawable-nodpi/panel_ui.png is 1844 x 447 pixels. All positions below are in those pixels
+// The picture res/drawable-nodpi/panel_ui.png is 1780 x 421 pixels. All positions below are in those pixels
 // (centre x, centre y, width, height), so they scale to any screen automatically.
-private const val PW = 1844f
-private const val PH = 447f
+private const val PW = 1780f
+private const val PH = 421f
 
 /** Whole screen: your picture as the control panel on top, the real playable keyboard below. */
 @Composable
@@ -72,8 +72,8 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
         // ---- Real LCD placed over the LCD of the picture ----
         Box(
             Modifier
-                .offset(maxWidth * (773f / PW), maxHeight * (66f / PH))
-                .size(maxWidth * (365f / PW), maxHeight * (236f / PH))
+                .offset(maxWidth * (736f / PW), maxHeight * (57f / PH))
+                .size(maxWidth * (320f / PW), maxHeight * (181f / PH))
                 .clip(RoundedCornerShape(4.dp))
                 .background(Color(0xFF04060A))
         ) {
@@ -81,64 +81,85 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
             else LcdPages(vm, s, Modifier.fillMaxSize())
         }
 
-        // ---- STYLE CONTROL ----
-        Spot(485f, 114f, 66f, 40f) { vm.openScreen(Screen.STYLE) }
-        Spot(560f, 114f, 66f, 40f) { vm.openScreen(Screen.STYLE) }
-        Spot(634f, 114f, 66f, 40f) { vm.openScreen(Screen.STYLE) }
-        Spot(709f, 114f, 66f, 40f, s.screen == Screen.MIXER) { vm.openScreen(Screen.MIXER) }
-        Spot(485f, 180f, 66f, 40f, !s.trackMute[3]) { vm.toggleTrackMute(3) }   // Chord
-        Spot(560f, 180f, 66f, 40f, !s.trackMute[2]) { vm.toggleTrackMute(2) }   // Bass
-        Spot(634f, 180f, 66f, 40f, !s.trackMute[0]) { vm.toggleTrackMute(0) }   // Drum
-        Spot(709f, 180f, 66f, 40f, !s.trackMute[5]) { vm.toggleTrackMute(5) }   // Pad
+        // ---- PLAYER row ----
+        Spot(466f, 78f, 50f, 26f) { vm.openScreen(Screen.STYLE) }
+        Spot(520f, 78f, 50f, 26f) { vm.openScreen(Screen.STYLE) }
+        Spot(574f, 78f, 50f, 26f) { vm.openScreen(Screen.STYLE) }
+        Spot(630f, 78f, 50f, 26f, s.running, Pal.orange) { vm.startStop() }
+        Spot(685f, 78f, 46f, 26f) { vm.openScreen(Screen.STYLE) }          // Select
+
+        // ---- CH-ME .. CH-SU row: track mutes + mixer ----
+        Spot(464f, 125f, 46f, 26f, !s.trackMute[3]) { vm.toggleTrackMute(3) }   // Chord
+        Spot(518f, 125f, 46f, 26f, !s.trackMute[2]) { vm.toggleTrackMute(2) }   // Bass
+        Spot(574f, 125f, 46f, 26f, !s.trackMute[0]) { vm.toggleTrackMute(0) }   // Drum
+        Spot(629f, 125f, 46f, 26f, !s.trackMute[5]) { vm.toggleTrackMute(5) }   // Pad
+        Spot(685f, 125f, 46f, 26f, s.screen == Screen.MIXER) { vm.openScreen(Screen.MIXER) }
+
+        // ---- TEMPO / OCTAVE / TRAN / - / + ----
+        Spot(464f, 175f, 46f, 26f) { vm.openScreen(Screen.SETTINGS) }
+        Spot(518f, 175f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
+        Spot(574f, 175f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
+        Spot(629f, 175f, 46f, 26f) { vm.nudgeTempo(-1) }
+        Spot(685f, 175f, 46f, 26f) { vm.nudgeTempo(1) }
+        Spot(685f, 227f, 46f, 26f) { vm.tapTempo() }                            // Reset TE
 
         // ---- Knobs (drag up/down) ----
-        KnobSpot(389f, 180f, 80f, s.masterVol) { vm.setMaster(it) }
-        KnobSpot(388f, 275f, 72f, s.styleVol) { vm.setStyleVol(it) }
-        Spot(515f, 280f, 56f, 56f) { vm.setChordKeys((s.chordKeys + 1) % 4) }   // Chord Assist: cycles Auto/1/2/3 keys
-        Spot(617f, 278f, 56f, 56f, s.fadeActive, Pal.gold) { vm.toggleFade() }
+        KnobSpot(383f, 172f, 80f, s.masterVol) { vm.setMaster(it) }
+        KnobSpot(384f, 269f, 46f, s.styleVol) { vm.setStyleVol(it) }
+        Spot(483f, 269f, 46f, 46f) { vm.setChordKeys((s.chordKeys + 1) % 4) }   // Chord Drum knob: cycles Auto/1/2/3 keys
+        Spot(575f, 275f, 46f, 26f, s.fadeActive, Pal.gold) { vm.toggleFade() }
 
         // ---- Top right ----
-        Spot(1206f, 82f, 64f, 38f) { vm.openScreen(Screen.SETTINGS) }   // Menu
-        Spot(1280f, 82f, 64f, 38f) { vm.openScreen(null) }              // Exit
-        Spot(1442f, 82f, 64f, 38f, s.screen == Screen.SETTINGS) { vm.openScreen(Screen.SETTINGS) }   // Setting
-        Spot(1518f, 82f, 64f, 38f) { vm.openUserPage() }                // Utility
+        Spot(1106f, 78f, 46f, 26f) { vm.openScreen(Screen.SETTINGS) }   // Menu
+        Spot(1161f, 78f, 46f, 26f) { vm.openScreen(null) }              // Exit
+        Spot(1289f, 78f, 46f, 26f, s.screen == Screen.SETTINGS) { vm.openScreen(Screen.SETTINGS) }   // Setting
+        Spot(1343f, 78f, 46f, 26f) { vm.openUserPage() }                // My Set
 
-        // ---- Voice buttons (all open the Voice page) ----
-        val vx = listOf(1318f, 1385f, 1452f, 1519f)
+        // ---- Voice-style buttons (all open the Voice page) ----
+        val vx = listOf(1236f, 1289f, 1343f, 1397f)
         for (x in vx) {
-            Spot(x, 167f, 62f, 38f) { vm.openScreen(Screen.VOICE) }
-            Spot(x, 231f, 62f, 38f) { vm.openScreen(Screen.VOICE) }
+            Spot(x, 124f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
+            Spot(x, 212f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
         }
+        Spot(1343f, 168f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
+        Spot(1397f, 168f, 46f, 26f) { vm.openScreen(Screen.VOICE) }
 
-        // ---- Big dial = tempo, Q.T. = tap tempo, Settings ----
-        DialSpot(1224f, 181f, 100f) { vm.nudgeTempo(it) }
-        Spot(1203f, 270f, 44f, 26f) { vm.tapTempo() }
-        Spot(1271f, 270f, 44f, 26f) { vm.openScreen(Screen.SETTINGS) }
+        // ---- Big dial = tempo, < > = tempo -/+, Q.T. = tap tempo, STKS = settings ----
+        DialSpot(1131f, 151f, 90f) { vm.nudgeTempo(it) }
+        Spot(1099f, 225f, 30f, 26f) { vm.nudgeTempo(-1) }
+        Spot(1158f, 225f, 30f, 26f) { vm.nudgeTempo(1) }
+        Spot(1102f, 274f, 44f, 26f) { vm.tapTempo() }
+        Spot(1158f, 274f, 34f, 34f) { vm.openScreen(Screen.SETTINGS) }
+
+        // ---- Keyboard Set 1-5 (registrations 1-5) ----
+        val kx = listOf(779f, 836f, 894f, 951f, 1008f)
+        for (i in 0..4) Spot(kx[i], 275f, 44f, 26f, s.activeReg == i, Pal.gold) { vm.recallReg(i) }
 
         // ---- Section strip ----
-        val sy = 387f
-        // Intro 1-3; the 4th "intro" button of the picture is used as START / STOP
-        SecSpot(vm, s, Sec.INTRO_1, 191f, sy, 54f)
-        SecSpot(vm, s, Sec.INTRO_2, 248f, sy, 54f)
-        SecSpot(vm, s, Sec.INTRO_3, 304f, sy, 54f)
-        Spot(360f, sy, 54f, 44f, s.running, Pal.orange) { vm.startStop() }
-        SecSpot(vm, s, Sec.MAIN_A, 448f, sy, 64f)
-        SecSpot(vm, s, Sec.MAIN_B, 516f, sy, 64f)
-        SecSpot(vm, s, Sec.MAIN_C, 584f, sy, 64f)
-        SecSpot(vm, s, Sec.MAIN_D, 652f, sy, 64f)
-        SecSpot(vm, s, Sec.BREAK, 752f, sy, 62f)
-        SecSpot(vm, s, Sec.FILL_A, 838f, sy, 58f)
-        SecSpot(vm, s, Sec.FILL_B, 899f, sy, 58f)
-        SecSpot(vm, s, Sec.FILL_C, 960f, sy, 58f)
-        SecSpot(vm, s, Sec.FILL_D, 1022f, sy, 58f)
-        SecSpot(vm, s, Sec.END_1, 1107f, sy, 58f)
-        SecSpot(vm, s, Sec.END_2, 1164f, sy, 58f)
-        SecSpot(vm, s, Sec.END_3, 1221f, sy, 58f)
-        val rx = listOf(1313f, 1380f, 1446f, 1514f)
-        for (i in 0..3) Spot(rx[i], sy, 62f, 44f, s.activeReg == i, Pal.gold) { vm.recallReg(i) }
-        val px = listOf(1605f, 1663f, 1720f, 1777f)
+        val sy = 366f
+        SecSpot(vm, s, Sec.INTRO_1, 245f, sy, 44f)
+        SecSpot(vm, s, Sec.INTRO_2, 294f, sy, 44f)
+        SecSpot(vm, s, Sec.INTRO_3, 343f, sy, 44f)
+        SecSpot(vm, s, Sec.MAIN_A, 398f, sy, 44f)
+        SecSpot(vm, s, Sec.MAIN_B, 446f, sy, 44f)
+        SecSpot(vm, s, Sec.MAIN_C, 494f, sy, 44f)
+        SecSpot(vm, s, Sec.MAIN_D, 543f, sy, 44f)
+        SecSpot(vm, s, Sec.BREAK, 597f, sy, 44f)
+        Spot(657f, sy, 52f, 56f, s.running, Pal.orange) { vm.startStop() }      // START / STOP
+        SecSpot(vm, s, Sec.FILL_A, 717f, sy, 44f)
+        SecSpot(vm, s, Sec.FILL_B, 764f, sy, 44f)
+        SecSpot(vm, s, Sec.FILL_C, 812f, sy, 44f)
+        SecSpot(vm, s, Sec.FILL_D, 860f, sy, 44f)
+        SecSpot(vm, s, Sec.END_1, 913f, sy, 44f)
+        SecSpot(vm, s, Sec.END_2, 962f, sy, 44f)
+        SecSpot(vm, s, Sec.END_3, 1011f, sy, 44f)
+        // Registration memory: 8 buttons
+        val rx = listOf(1079f, 1127f, 1177f, 1230f, 1279f, 1329f, 1382f, 1430f)
+        for (i in 0..7) Spot(rx[i], sy, 44f, 56f, s.activeReg == i, Pal.gold) { vm.recallReg(i) }
+        // Pads 1-4
+        val px = listOf(1497f, 1545f, 1593f, 1641f)
         val pads = listOf(82, 36, 38, 54)
-        for (i in 0..3) Spot(px[i], sy, 54f, 44f) { vm.padHit(pads[i]) }
+        for (i in 0..3) Spot(px[i], sy, 44f, 56f) { vm.padHit(pads[i]) }
     }
 }
 
@@ -147,7 +168,7 @@ private fun BoxWithConstraintsScope.SecSpot(vm: ArrangerViewModel, s: UiState, s
     val playing = s.running && s.playingSection == sec.ordinal
     val target = sec.isMain && s.targetMain == sec.ordinal
     val armed = s.armedIntro == sec.ordinal
-    Spot(cx, cy, w, 44f, playing || target || armed, if (playing) Pal.orange else Color(0xFF3DA0FF)) { vm.pressSection(sec) }
+    Spot(cx, cy, w, 56f, playing || target || armed, if (playing) Pal.orange else Color(0xFF3DA0FF)) { vm.pressSection(sec) }
 }
 
 /** An invisible touch area on top of a button of the picture. It glows while pressed, or when [lit] is true. */
