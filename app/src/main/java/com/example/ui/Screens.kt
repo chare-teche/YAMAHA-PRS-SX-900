@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -640,7 +641,7 @@ private fun CompactSlider(
         modifier
             .pointerInput(lo, hi) { detectTapGestures { o -> cb(lo + (o.x / size.width).coerceIn(0f, 1f) * (hi - lo)) } }
             .pointerInput(lo, hi) {
-                androidx.compose.foundation.gestures.detectDragGestures(
+                detectDragGestures(
                     onDrag = { change, _ ->
                         change.consume()
                         cb(lo + (change.position.x / size.width).coerceIn(0f, 1f) * (hi - lo))
