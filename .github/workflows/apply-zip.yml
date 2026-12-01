@@ -9,6 +9,7 @@ on:
     branches: [ main ]
 permissions:
   contents: write
+  actions: write
 jobs:
   apply:
     if: github.ref == 'refs/heads/main'
@@ -16,6 +17,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack project zips and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           applied=0
@@ -38,3 +41,5 @@ jobs:
           git add -A
           git commit -m "Apply uploaded project zip" || { echo "no changes"; exit 0; }
           git push origin HEAD:main
+          # A push made by this helper does not start other workflows by itself, so start the APK build here.
+          gh workflow run build.yml --ref main
