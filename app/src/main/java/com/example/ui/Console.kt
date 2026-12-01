@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -301,8 +302,35 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, 
                 " MAIN PAGE", color = Color.White, fontSize = fsp(6.5f), fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false, modifier = Modifier.weight(1f)
             )
-            val pulse by animateFloatAsState(if (s.running && s.beat % 2 == 1) 1f else 0.25f, tween(140), label = "beatPulse")
-            Box(Modifier.padding(end = (2f * u).dp).size((4f * u).dp).alpha(pulse).clip(CircleShape).background(Pal.blueGlow))
+            val pulse by animateFloatAsState(
+                if (s.running) 1f else 0.25f,
+                tween(140),
+                label = "beatPulse"
+            )
+            val beatCount = s.timeSig.substringBefore("/")
+                .toIntOrNull()?.coerceIn(1, 4) ?: 4
+            Row(
+                Modifier.padding(end = (3f * u).dp),
+                horizontalArrangement = Arrangement.spacedBy((1f * u).dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (beatSlot in 1..beatCount) {
+                    Box(
+                        Modifier
+                            .size(
+                                width = (3f * u).dp,
+                                height = (5f * u).dp
+                            )
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(
+                                if (s.running && s.beat == beatSlot)
+                                    Color(0xFF7CF3FF).copy(alpha = pulse)
+                                else
+                                    Color(0xFF263449)
+                            )
+                    )
+                }
+            }
             Text(
                 sec.label + "  " + s.chordText, color = Color(0xFFFFF3C4), fontSize = fsp(6f), fontWeight = FontWeight.Bold,
                 maxLines = 1, softWrap = false
@@ -318,7 +346,15 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, 
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            s.tempo.toString() + " BPM  " + s.timeSig, color = Pal.silver, fontSize = fsp(5.2f),
+                            s.tempo.toString() + " BPM  " + s.timeSig,
+                            color = Pal.silver, fontSize = fsp(5.2f),
+                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "MST " + (s.masterVol * 100).toInt() +
+                                "  STY " + (s.styleVol * 100).toInt() +
+                                "  TRN " + (if (s.transpose > 0) "+" else "") + s.transpose,
+                            color = Color(0xFF7CF3FF), fontSize = fsp(4.8f),
                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -340,27 +376,129 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, 
             }
             Column(Modifier.weight(1.7f).fillMaxHeight()) {
                 val tags = listOf("R1", "R2", "R3", "L")
+
                 for (i in 0..3) {
                     val p = s.parts[i]
                     val vName = Voices.ALL.getOrNull(p.voiceIdx)?.name ?: "Voice"
+
                     MiniCell(
-                        Modifier.weight(1f).fillMaxWidth(), selected = s.selectedPart == i,
-                        onClick = { vm.selectPart(i); vm.openScreen(Screen.VOICE) }
+                        Modifier.weight(1f).fillMaxWidth(),
+                        selected = s.selectedPart == i,
+                        onClick = {
+                            vm.selectPart(i)
+                            vm.openScreen(Screen.VOICE)
+                        }
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(tags[i], color = Pal.gold, fontSize = fsp(5f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                            Text(
-                                " " + vName, color = if (p.enabled) Color(0xFF9ED8FF) else Pal.dim, fontSize = fsp(6.2f),
-                                fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Box(
+                        Column(
+                            Modifier.fillMaxWidth().padding(
+                                horizontal = (2f * u).dp,
+                                vertical = (1f * u).dp
+                            ),
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    tags[i],
+                                    color = Pal.gold,
+                                    fontSize = fsp(5f),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+
+                                Text(
+                                    " " + vName,
+                                    color = if (p.enabled) Color(0xFF9ED8FF) else Pal.dim,
+                                    fontSize = fsp(5.8f),
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                Box(
+                                    Modifier
+                                        .size(
+                                            width = (15f * u).dp,
+                                            height = (8f * u).dp
+                                        )
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(
+                                            if (p.enabled) Color(0xFF176B48)
+                                            else Color(0xFF30394A)
+                                        )
+                                        .pointerInput(i) {
+                                            detectTapGestures {
+                                                vm.togglePart(i)
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        if (p.enabled) "ON" else "OFF",
+                                        color = Color.White,
+                                        fontSize = fsp(4.2f),
+                                        fontWeight = FontWeight.ExtraBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+
+                            Canvas(
                                 Modifier
-                                    .size((3.6f * u).dp)
-                                    .clip(CircleShape)
-                                    .background(if (p.enabled) Pal.green else Color(0xFF2A3347))
-                                    .pointerInput(i) { detectTapGestures { vm.togglePart(i) } }
-                            )
+                                    .fillMaxWidth()
+                                    .height((5f * u).dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .pointerInput(i) {
+                                        fun updateVolume(x: Float) {
+                                            val fraction =
+                                                (x / size.width.toFloat()).coerceIn(0f, 1f)
+                                            vm.setPartVolume(i, fraction)
+                                        }
+                                        detectTapGestures { updateVolume(it.x) }
+                                    }
+                                    .pointerInput(i) {
+                                        detectDragGestures { change, _ ->
+                                            change.consume()
+                                            val fraction =
+                                                (change.position.x / size.width.toFloat())
+                                                    .coerceIn(0f, 1f)
+                                            vm.setPartVolume(i, fraction)
+                                        }
+                                    }
+                            ) {
+                                val trackY = size.height * 0.30f
+                                val trackHeight = size.height * 0.40f
+                                val radius = androidx.compose.ui.geometry.CornerRadius(
+                                    trackHeight / 2f,
+                                    trackHeight / 2f
+                                )
+                                drawRoundRect(
+                                    Color(0xFF263449),
+                                    Offset(0f, trackY),
+                                    Size(size.width, trackHeight),
+                                    radius
+                                )
+                                drawRoundRect(
+                                    if (p.enabled) Color(0xFF5CFFA6)
+                                    else Color(0xFF596477),
+                                    Offset(0f, trackY),
+                                    Size(size.width * p.volume.coerceIn(0f, 1f), trackHeight),
+                                    radius
+                                )
+                                drawCircle(
+                                    Color(0xFFFFD54F),
+                                    radius = size.height * 0.42f,
+                                    center = Offset(
+                                        size.width * p.volume.coerceIn(0f, 1f),
+                                        size.height / 2f
+                                    )
+                                )
+                            }
                         }
                     }
                 }

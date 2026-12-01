@@ -248,9 +248,25 @@ class SynthEngine {
     private var drumKit = DrumKit.STANDARD
     /** Recorded drum samples. Set to DrumSampleSet.EMPTY to force the synthesized drums (tests). */
     @Volatile internal var drumSamples: DrumSampleSet = DrumSampleSet.default
+    @Volatile private var rhythm1DrumSamples: DrumSampleSet = DrumSampleSet.default
+    @Volatile private var rhythm2DrumSamples: DrumSampleSet = DrumSampleSet.default
 
-    /** Replaces the drum samples (a kit imported by the user). Safe while playing: the audio thread reads the reference once per hit. */
-    fun setDrumSamples(set: DrumSampleSet) { drumSamples = if (set.noteCount > 0) set else DrumSampleSet.default }
+    /** Legacy setter: applies one kit to keyboard percussion and both arranger rhythm tracks. */
+    fun setDrumSamples(set: DrumSampleSet) {
+        val safe = if (set.noteCount > 0) set else DrumSampleSet.default
+        drumSamples = safe
+        rhythm1DrumSamples = safe
+        rhythm2DrumSamples = safe
+    }
+
+    /** Assigns an independent sample bank to arranger RHYTHM1 or RHYTHM2. */
+    fun setDrumSamplesForTrack(track: Int, set: DrumSampleSet) {
+        val safe = if (set.noteCount > 0) set else DrumSampleSet.default
+        when (track) {
+            Track.RHYTHM1 -> rhythm1DrumSamples = safe
+            Track.RHYTHM2 -> rhythm2DrumSamples = safe
+        }
+    }
 
     // ---- master tone: 4 biquads (low shelf, low-mid cut, presence, high shelf) on the final stereo mix ----
     private val eqC = FloatArray(Tone.BANDS * 5)     // b0 b1 b2 a1 a2 per band (a0 = 1)
@@ -708,7 +724,7 @@ class SynthEngine {
         if (trackMute[t] || trackVol[t] <= 0.01f) return
         if (t >= Track.BASS && !acmpOn) return
         val vel = (ev.vel * trackVol[t] * styleVol).toInt().coerceIn(1, 127)
-        if (t <= Track.RHYTHM2) { noteOnInternal(9, ev.note, vel, true); return }
+        if (t <= Track.RHYTHM2) { noteOnInternal(9, ev.note, vel, true, t); return }
         val ch = Track.CHANNEL[t]
         if (ev.abs) {
             // Imported (STY) event: absolute note written for the style's source chord,
@@ -788,9 +804,9 @@ class SynthEngine {
     // ---------------------------------------------------------------------
     //  Voices
     // ---------------------------------------------------------------------
-    private fun noteOnInternal(ch: Int, note: Int, vel: Int, fromSeq: Boolean) {
+    private fun noteOnInternal(ch: Int, note: Int, vel: Int, fromSeq: Boolean, drumTrack: Int = -1) {
         if (vel <= 0) { noteOffInternal(ch, note); return }
-        if (ch == 9) { drumOn(note, vel, fromSeq); return }
+        if (ch == 9) { drumOn(note, vel, fromSeq, drumTrack); return }
         val def = TIMBRES[chProg[ch]]
         var v: V? = null
         for (x in mel) if (!x.active) { v = x; break }
@@ -925,7 +941,7 @@ class SynthEngine {
     }
 
     // ---- drums ----
-    private fun drumOn(note: Int, vel: Int, fromSeq: Boolean) {
+    private fun drumOn(note: Int, vel: Int, fromSeq: Boolean, drumTrack: Int = -1) {
         if (DrumMap.isMuted(note)) return          // crash cymbals are off (DrumMap.isMuted)
         val kind = DrumMap.kindOf(note)
         if (kind == DrumMap.SILENT) { drumSilentHits++; return }
@@ -961,7 +977,12 @@ class SynthEngine {
         v.order = ++orderCounter
         v.amp = (vel / 127f).pow(1.1f) * 0.55f
         v.dLife = (DrumMap.lifeSeconds(kind) * SR).toInt()
-        val smp = drumSamples.get(note)
+        val sampleBank = when (drumTrack) {
+            Track.RHYTHM1 -> rhythm1DrumSamples
+            Track.RHYTHM2 -> rhythm2DrumSamples
+            else -> drumSamples
+        }
+        val smp = sampleBank.get(note)
         if (smp != null) {
             // recorded sample: plays once to its end (drums ignore Note Off), kit pitch/decay applied, no noise generator
             val pf0 = DrumKit.pitchFactor(drumKit, kind)

@@ -42,6 +42,8 @@ enum class KeyLayout(val label: String, val lo: Int, val hi: Int) {
 /** One row of the USER browser. */
 data class UserEntry(val name: String, val docId: String, val isDir: Boolean, val kind: Kind)
 
+data class DrumKitItem(val id: String, val name: String)
+
 /** State of the USER (file browser) page. level 0 = list of added folders. */
 data class UserState(
     val roots: List<String> = emptyList(),       // tree uris of folders the user added
@@ -85,6 +87,10 @@ data class UiState(
     val chordKeys: Int = 0,
     val skin: Int = 0,
     val kitName: String = "",
+    val drumKits: List<DrumKitItem> = emptyList(),
+    val activeKitId: String = "",
+    val rhythm1KitId: String = "",
+    val rhythm2KitId: String = "",
     val acmp: Boolean = true,
     val autoFill: Boolean = true,
     val syncStart: Boolean = false,
@@ -187,6 +193,8 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             tone = prefs.getInt("tone", d.tone).coerceIn(0, 2),
             chordKeys = prefs.getInt("chordKeys", 0).coerceIn(0, 3),
             skin = prefs.getInt("skin", 0).coerceIn(0, 2),
+            rhythm1KitId = prefs.getString("rhythm1DrumKit", "") ?: "",
+            rhythm2KitId = prefs.getString("rhythm2DrumKit", "") ?: "",
             regs = regs,
             tempo = Styles.all[0].tempo,
             timeSig = Styles.all[0].timeSig
@@ -769,34 +777,210 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun kitFile(): File = File(File(getApplication<Application>().filesDir, "library").also { it.mkdirs() }, "kit.instrument")
 
-    /** Music Studio drum kit (.Instrument): its sounds replace the built-in recorded drums note by note. Kept for the next start. */
+    private fun kitDir(): File =
+        File(getApplication<Application>().filesDir, "library/drum-kits")
+            .also { it.mkdirs() }
+
+    /** Save every imported kit separately. */
     private fun importKit(uri: Uri, name: String) {
-        _ui.update { it.copy(user = it.user.copy(busy = true, message = "Reading drum kit " + name + " ...")) }
+        _ui.update {
+            it.copy(user = it.user.copy(
+                busy = true,
+                message = "Reading drum kit " + name + " ..."
+            ))
+        }
+
         viewModelScope.launch {
-            val res = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val bytes = Library.readBytes(getApplication<Application>().contentResolver, uri)
-                    val set = MusicStudioKit.parse(bytes) ?: throw FormatException("This is not a readable drum kit file (only drum kits are supported, not pitched voices)")
-                    kitFile().writeBytes(bytes)
-                    set
+                    val bytes = Library.readBytes(
+                        getApplication<Application>().contentResolver, uri
+                    )
+                    val set = MusicStudioKit.parse(bytes)
+                        ?: throw FormatException("Unsupported drum kit file.")
+
+                    val safe = name.replace(
+                        Regex("[^A-Za-z0-9._-]"), "_"
+                    ).take(60)
+
+                    val id = java.util.UUID.randomUUID().toString() + "__" + safe
+                    File(kitDir(), id).writeBytes(bytes)
+
+                    Triple(id, set, name)
                 }
             }
-            res.onSuccess { set ->
+
+            result.onSuccess { (id, set, displayName) ->
                 engine.setDrumSamples(DrumSampleSet.default.overlay(set))
-                _ui.update { it.copy(kitName = name, banner = "DRUM KIT: " + name) }
-                userMsg(name + ": drum kit loaded, " + set.noteCount + " sounds. Notes the kit does not have keep the built-in drums.")
+                save { putString("activeDrumKit", id) }
+
+                val item = DrumKitItem(id, displayName)
+                _ui.update {
+                    it.copy(
+                        kitName = displayName,
+                        activeKitId = id,
+                        drumKits = it.drumKits + item,
+                        banner = "DRUM KIT: " + displayName
+                    )
+                }
+
+                userMsg(
+                    displayName + ": loaded " + set.noteCount +
+                    " sounds. Missing notes use built-in drums."
+                )
             }.onFailure { err ->
-                userMsg(name + ": " + (if (err is FormatException) err.message ?: "Unsupported file" else "Could not read the file"))
+                userMsg(name + ": " + (err.message ?: "Import failed."))
             }
         }
     }
 
+    /** Select a saved kit, or restore built-in sounds. */
+    fun selectDrumKit(id: String) {
+        if (id.isEmpty()) {
+            engine.setDrumSamples(DrumSampleSet.default)
+            save { putString("activeDrumKit", "") }
+            _ui.update {
+                it.copy(
+                    kitName = "",
+                    activeKitId = "",
+                    banner = "BUILT-IN DRUM KIT"
+                )
+            }
+            userMsg("Built-in drum kit selected.")
+            return
+        }
+
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = File(kitDir(), id)
+                    require(file.isFile) { "Saved kit not found." }
+                    MusicStudioKit.parse(file.readBytes())
+                        ?: throw FormatException("Saved kit is invalid.")
+                }
+            }
+
+            result.onSuccess { set ->
+                engine.setDrumSamples(DrumSampleSet.default.overlay(set))
+                save { putString("activeDrumKit", id) }
+
+                val displayName = _ui.value.drumKits
+                    .firstOrNull { it.id == id }?.name ?: id
+
+                _ui.update {
+                    it.copy(
+                        kitName = displayName,
+                        activeKitId = id,
+                        banner = "DRUM KIT: " + displayName
+                    )
+                }
+                userMsg(displayName + " selected: " + set.noteCount + " sounds.")
+            }.onFailure { err ->
+                userMsg("Could not select kit: " + (err.message ?: "Error"))
+            }
+        }
+    }
+
+    /** Assign an independent saved drum kit to RHYTHM1 or RHYTHM2. */
+    fun selectDrumKitForTrack(track: Int, id: String) {
+        if (track != Track.RHYTHM1 && track != Track.RHYTHM2) return
+
+        val key = if (track == Track.RHYTHM1) "rhythm1DrumKit" else "rhythm2DrumKit"
+
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    if (id.isEmpty()) {
+                        DrumSampleSet.default
+                    } else {
+                        val file = File(kitDir(), id)
+                        require(file.isFile) { "Saved kit not found." }
+                        MusicStudioKit.parse(file.readBytes())
+                            ?: throw FormatException("Saved kit is invalid.")
+                    }
+                }
+            }
+
+            result.onSuccess { set ->
+                engine.setDrumSamplesForTrack(
+                    track,
+                    if (id.isEmpty()) set else DrumSampleSet.default.overlay(set)
+                )
+                save { putString(key, id) }
+
+                _ui.update {
+                    if (track == Track.RHYTHM1) it.copy(rhythm1KitId = id)
+                    else it.copy(rhythm2KitId = id)
+                }
+
+                val trackName = if (track == Track.RHYTHM1) "RHYTHM1" else "RHYTHM2"
+                val kitName = _ui.value.drumKits.firstOrNull { it.id == id }?.name
+                    ?: if (id.isEmpty()) "BUILT-IN" else id
+                userMsg("$trackName kit: $kitName")
+            }.onFailure { err ->
+                userMsg("Track kit selection failed: " + (err.message ?: "Error"))
+            }
+        }
+    }
+
+    /** Restore the kit library and last selected kit at startup. */
     private fun restoreKit() {
         viewModelScope.launch {
-            val set = withContext(Dispatchers.IO) { runCatching { kitFile().takeIf { it.exists() }?.readBytes()?.let { MusicStudioKit.parse(it) } }.getOrNull() }
-            if (set != null) engine.setDrumSamples(DrumSampleSet.default.overlay(set))
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val files = kitDir().listFiles()
+                        ?.filter { it.isFile }
+                        ?.sortedBy { it.name }
+                        ?: emptyList()
+
+                    val items = files.map {
+                        DrumKitItem(
+                            it.name,
+                            it.name.substringAfter("__", it.name)
+                        )
+                    }
+
+                    val savedId = prefs.getString("activeDrumKit", "") ?: ""
+                    val activeFile = files.firstOrNull { it.name == savedId }
+                    val activeSet = activeFile?.let {
+                        MusicStudioKit.parse(it.readBytes())
+                    }
+
+                    Triple(items, savedId, activeSet)
+                }
+            }
+
+            result.onSuccess { (items, savedId, set) ->
+                if (set != null) {
+                    engine.setDrumSamples(DrumSampleSet.default.overlay(set))
+                } else {
+                    engine.setDrumSamples(DrumSampleSet.default)
+                }
+
+                val validId = if (set != null) savedId else ""
+                val activeName = items.firstOrNull {
+                    it.id == validId
+                }?.name ?: ""
+
+                if (validId.isEmpty()) {
+                    save { putString("activeDrumKit", "") }
+                }
+
+                _ui.update {
+                    it.copy(
+                        drumKits = items,
+                        activeKitId = validId,
+                        kitName = activeName
+                    )
+                }
+
+                // Restore the two independent arranger rhythm banks.
+                selectDrumKitForTrack(Track.RHYTHM1, _ui.value.rhythm1KitId)
+                selectDrumKitForTrack(Track.RHYTHM2, _ui.value.rhythm2KitId)
+            }.onFailure { err ->
+                userMsg("Kit restore failed: " + (err.message ?: "Error"))
+            }
         }
     }
 

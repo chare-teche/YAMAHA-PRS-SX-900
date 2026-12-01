@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
@@ -924,6 +925,73 @@ private fun UserPage(vm: ArrangerViewModel, s: UiState) {
             maxLines = 1,
             modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)
         )
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(23.dp * LocalScale.current)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PanelButton(
+                "BUILT-IN",
+                Modifier.width(62.dp).fillMaxHeight(),
+                active = s.activeKitId.isEmpty(),
+                activeColor = Pal.gold,
+                fontSize = 6.5f
+            ) {
+                vm.selectDrumKit("")
+            }
+
+            s.drumKits.forEach { kit ->
+                PanelButton(
+                    kit.name,
+                    Modifier.width(88.dp).fillMaxHeight(),
+                    active = s.activeKitId == kit.id,
+                    activeColor = Pal.green,
+                    fontSize = 6.5f
+                ) {
+                    vm.selectDrumKit(kit.id)
+                }
+            }
+        }
+
+        // Independent arranger drum-kit assignments.
+        listOf(
+            Triple("RHYTHM1", 0, s.rhythm1KitId),
+            Triple("RHYTHM2", 1, s.rhythm2KitId)
+        ).forEach { (trackName, track, selectedId) ->
+            Row(
+                Modifier.fillMaxWidth()
+                    .height(23.dp * LocalScale.current)
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PanelButton(
+                    "$trackName BUILT-IN",
+                    Modifier.width(82.dp).fillMaxHeight(),
+                    active = selectedId.isEmpty(),
+                    activeColor = Pal.gold,
+                    fontSize = 6.5f
+                ) {
+                    vm.selectDrumKitForTrack(track, "")
+                }
+                s.drumKits.forEach { kit ->
+                    PanelButton(
+                        kit.name,
+                        Modifier.width(88.dp).fillMaxHeight(),
+                        active = selectedId == kit.id,
+                        activeColor = Pal.green,
+                        fontSize = 6.5f
+                    ) {
+                        vm.selectDrumKitForTrack(track, kit.id)
+                    }
+                }
+            }
+        }
+
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             items(u.entries.size) { i ->
                 val e = u.entries[i]
