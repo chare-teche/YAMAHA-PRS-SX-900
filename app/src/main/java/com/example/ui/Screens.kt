@@ -260,7 +260,7 @@ private fun MenuLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, direc
     var mpage by remember { mutableIntStateOf(0) }
     val pink = Color(0xFFD01457)
     if (inSetting) {
-        PageFrame("Main Menu  |  Setting", pink, Color.White, { inSetting = false }, modifier) { SettingsPage(vm, s) }
+        PageFrame("Setting", Color(0xFF1565C0), Color.White, { inSetting = false }, modifier) { SettingsPage(vm, s) }
         return
     }
     val blue = Color(0xFF1B3F7A)
@@ -682,14 +682,51 @@ private fun MiniSlider(
     }
 }
 
-/** Setting page, small: keyboard size and touch options on the left, 5 sliders on the right. The real keyboard below shows every change live. */
+/** Setting page (plan 3/3): 7 tabs on the left, two columns of small settings on the right. */
 @Composable
 private fun SettingsPage(vm: ArrangerViewModel, s: UiState) {
+    val u = LocalScale.current
+    var tab by remember { mutableIntStateOf(0) }
+    val tabs = listOf("KEYBOARD", "SOUND", "STYLE", "MIXER", "FILES", "DISPLAY", "SYSTEM")
+    Row(Modifier.fillMaxSize()) {
+        Column(Modifier.width(52.dp * u).fillMaxHeight()) {
+            for (i in tabs.indices) {
+                PanelButton(
+                    text = tabs[i],
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(0.5.dp),
+                    active = tab == i,
+                    activeColor = Pal.blue,
+                    fontSize = 5.6f
+                ) {
+                    when (i) {
+                        3 -> vm.openScreen(Screen.MIXER)      // MIXER tab = the Slider page
+                        4 -> vm.openUserPage()                // FILES tab = the User library
+                        else -> tab = i
+                    }
+                }
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight().padding(start = 3.dp * u)) {
+            when (tab) {
+                0 -> KeyboardTab(vm, s)
+                1 -> SoundTab(vm, s)
+                2 -> StyleTab(vm, s)
+                5 -> DisplayTab(vm, s)
+                6 -> SystemTab(vm, s)
+            }
+        }
+    }
+}
+
+private fun pct(v: Float) = (v * 100).toInt().toString() + "%"
+
+@Composable
+private fun KeyboardTab(vm: ArrangerViewModel, s: UiState) {
     val u = LocalScale.current
     val whites = vm.whiteCount(s.keyLayout)
     Row(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxHeight().padding(end = 4.dp * u)) {
-            Text("KEYBOARD  KEYS", color = Pal.gold, fontSize = fsp(6.5f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Text("NUMBER OF KEYS", color = Pal.gold, fontSize = fsp(6f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Row(Modifier.fillMaxWidth().weight(1f)) {
                 for (l in KeyLayout.entries) {
                     PanelButton(
@@ -704,30 +741,165 @@ private fun SettingsPage(vm: ArrangerViewModel, s: UiState) {
             PanelButton(
                 text = if (s.showLabels) "KEY LABELS: ON" else "KEY LABELS: OFF",
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-                active = s.showLabels,
-                activeColor = Pal.blue,
-                fontSize = 6.5f
+                active = s.showLabels, activeColor = Pal.blue, fontSize = 6.2f
             ) { vm.setShowLabels(!s.showLabels) }
             PanelButton(
                 text = if (s.fixedVelocity) "VELOCITY: FIXED" else "VELOCITY: TOUCH",
                 modifier = Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-                active = !s.fixedVelocity,
-                activeColor = Pal.blue,
-                fontSize = 6.5f
+                active = !s.fixedVelocity, activeColor = Pal.blue, fontSize = 6.2f
             ) { vm.setFixedVelocity(!s.fixedVelocity) }
             Text(
                 "Lower on a key = louder. Drag the gold bar above the keys to scroll.",
-                color = Pal.dim, fontSize = fsp(5.4f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp * u)
+                color = Pal.dim, fontSize = fsp(5f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 1.dp * u)
             )
         }
         Column(Modifier.weight(1.5f).fillMaxHeight()) {
-            MiniSlider("Key height", s.keyHeight, 0.35f..0.75f, (s.keyHeight * 100).toInt().toString() + "%", Modifier.weight(1f)) { vm.setKeyHeight(it) }
-            MiniSlider("Black length", s.blackHeight, 0.40f..0.80f, (s.blackHeight * 100).toInt().toString() + "%", Modifier.weight(1f)) { vm.setBlackHeight(it) }
-            MiniSlider("Black width", s.blackWidth, 0.35f..0.85f, (s.blackWidth * 100).toInt().toString() + "%", Modifier.weight(1f)) { vm.setBlackWidth(it) }
+            MiniSlider("Key height", s.keyHeight, 0.35f..0.75f, pct(s.keyHeight), Modifier.weight(1f)) { vm.setKeyHeight(it) }
+            MiniSlider("Black length", s.blackHeight, 0.40f..0.80f, pct(s.blackHeight), Modifier.weight(1f)) { vm.setBlackHeight(it) }
+            MiniSlider("Black width", s.blackWidth, 0.35f..0.85f, pct(s.blackWidth), Modifier.weight(1f)) { vm.setBlackWidth(it) }
             MiniSlider("Keys shown", s.visibleWhites.toFloat(), 8f..whites.toFloat(), s.visibleWhites.toString(), Modifier.weight(1f)) { vm.setVisibleWhites(it.toInt()) }
             MiniSlider("Split point", s.splitNote.toFloat(), 40f..72f, noteName(s.splitNote), Modifier.weight(1f)) { vm.setSplit(it.toInt()) }
         }
+    }
+}
+
+@Composable
+private fun SoundTab(vm: ArrangerViewModel, s: UiState) {
+    val u = LocalScale.current
+    val toneNames = listOf("FLAT", "CLEAR", "WARM")
+    val tags = listOf("R1", "R2", "R3", "L")
+    Row(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).fillMaxHeight().padding(end = 4.dp * u)) {
+            PanelButton(
+                "TONE: " + toneNames[s.tone.coerceIn(0, 2)], Modifier.fillMaxWidth().weight(1f).padding(1.dp),
+                active = true, activeColor = Pal.blue, fontSize = 6.2f
+            ) { vm.setTone((s.tone + 1) % 3) }
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                PanelButton("-", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 8f) { vm.transpose(-1) }
+                PanelButton(
+                    "TRANSPOSE " + (if (s.transpose > 0) "+" else "") + s.transpose, Modifier.weight(3f).fillMaxHeight().padding(1.dp),
+                    active = s.transpose != 0, activeColor = Pal.gold, fontSize = 5.6f
+                ) { vm.transpose(-s.transpose) }
+                PanelButton("+", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 8f) { vm.transpose(1) }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                for (i in 0..3) {
+                    val o = s.parts[i].octave
+                    PanelButton(
+                        tags[i] + " " + (if (o > 0) "+" else "") + o, Modifier.weight(1f).fillMaxHeight().padding(1.dp),
+                        active = o != 0, activeColor = Pal.gold, fontSize = 5.8f
+                    ) { vm.setPartOctave(i, if (o >= 2) -2 else o + 1) }
+                }
+            }
+            Text(
+                "Octave of each part: tap to change. Tap TRANSPOSE to reset it.",
+                color = Pal.dim, fontSize = fsp(5f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 1.dp * u)
+            )
+        }
+        Column(Modifier.weight(1.5f).fillMaxHeight()) {
+            MiniSlider("Master", s.masterVol, 0f..1f, pct(s.masterVol), Modifier.weight(1f)) { vm.setMaster(it) }
+            MiniSlider("Style vol", s.styleVol, 0f..1f, pct(s.styleVol), Modifier.weight(1f)) { vm.setStyleVol(it) }
+            MiniSlider("Reverb", s.reverb, 0f..0.6f, pct(s.reverb / 0.6f), Modifier.weight(1f)) { vm.setReverb(it) }
+            MiniSlider("R1 volume", s.parts[0].volume, 0f..1f, pct(s.parts[0].volume), Modifier.weight(1f)) { vm.setPartVolume(0, it) }
+            MiniSlider("R2 volume", s.parts[1].volume, 0f..1f, pct(s.parts[1].volume), Modifier.weight(1f)) { vm.setPartVolume(1, it) }
+        }
+    }
+}
+
+@Composable
+private fun StyleTab(vm: ArrangerViewModel, s: UiState) {
+    val u = LocalScale.current
+    val chordNames = listOf("AUTO", "1 KEY", "2 KEYS", "3 KEYS")
+    @Composable
+    fun Tog(text: String, on: Boolean, modifier: Modifier, click: () -> Unit) =
+        PanelButton(text, modifier.padding(1.dp), active = on, activeColor = Pal.blue, fontSize = 6f) { click() }
+    Row(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1.3f).fillMaxHeight().padding(end = 4.dp * u)) {
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                Tog("ACMP: " + (if (s.acmp) "ON" else "OFF"), s.acmp, Modifier.weight(1f).fillMaxHeight()) { vm.toggleAcmp() }
+                Tog("AUTO FILL: " + (if (s.autoFill) "ON" else "OFF"), s.autoFill, Modifier.weight(1f).fillMaxHeight()) { vm.toggleAutoFill() }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                Tog("SYNC START: " + (if (s.syncStart) "ON" else "OFF"), s.syncStart, Modifier.weight(1f).fillMaxHeight()) { vm.toggleSyncStart() }
+                Tog("SYNC STOP: " + (if (s.syncStop) "ON" else "OFF"), s.syncStop, Modifier.weight(1f).fillMaxHeight()) { vm.toggleSyncStop() }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                Tog("FADE: " + (if (s.fadeActive) "ON" else "OFF"), s.fadeActive, Modifier.weight(1f).fillMaxHeight()) { vm.toggleFade() }
+                Tog("CHORD: " + chordNames[s.chordKeys.coerceIn(0, 3)], s.chordKeys != 0, Modifier.weight(1f).fillMaxHeight()) { vm.setChordKeys((s.chordKeys + 1) % 4) }
+            }
+        }
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            MiniSlider("Tempo", s.tempo.toFloat(), 40f..240f, s.tempo.toString(), Modifier.weight(1f)) { vm.setTempo(it.toInt()) }
+            Text("ONE TOUCH SETTING", color = Pal.gold, fontSize = fsp(5.4f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                for (i in 0..3) {
+                    PanelButton(
+                        (i + 1).toString(), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
+                        active = s.activeOts == i, activeColor = Pal.gold, fontSize = 7f
+                    ) { vm.applyOts(i) }
+                }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                PanelButton("TAP TEMPO", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 5.8f) { vm.tapTempo() }
+                PanelButton("RESET TEMPO", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 5.8f) { vm.resetTempo() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DisplayTab(vm: ArrangerViewModel, s: UiState) {
+    val u = LocalScale.current
+    Column(Modifier.fillMaxSize()) {
+        Text("SKIN (panel colour)", color = Pal.gold, fontSize = fsp(6f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        val n = Skins.ALL.size
+        val perRow = 4
+        val rows = (n + perRow - 1) / perRow
+        for (r in 0 until rows) {
+            Row(Modifier.fillMaxWidth().weight(1f)) {
+                for (c in 0 until perRow) {
+                    val i = r * perRow + c
+                    if (i < n) {
+                        PanelButton(
+                            "SKIN " + (i + 1), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
+                            active = s.skin == i, activeColor = Pal.gold, fontSize = 6f
+                        ) { vm.setSkin(i) }
+                    } else Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        PanelButton(
+            if (s.panelLock) "PANEL LOCK: ON" else "PANEL LOCK: OFF", Modifier.fillMaxWidth().weight(1f).padding(1.dp),
+            active = s.panelLock, activeColor = Pal.orange, fontSize = 6.2f
+        ) { vm.toggleLock() }
+    }
+}
+
+@Composable
+private fun SystemTab(vm: ArrangerViewModel, s: UiState) {
+    val u = LocalScale.current
+    Column(Modifier.fillMaxSize()) {
+        Text("AUDIO BUFFER (smaller = less delay, bigger = safer)", color = Pal.gold, fontSize = fsp(5.8f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.fillMaxWidth().weight(1f)) {
+            for (b in listOf(128, 256, 512, 1024)) {
+                PanelButton(
+                    b.toString(), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
+                    active = s.bufferFrames == b, activeColor = Pal.gold, fontSize = 6.5f
+                ) { vm.setBuffer(b) }
+            }
+        }
+        PanelButton(
+            if (s.metro) "METRONOME: ON" else "METRONOME: OFF", Modifier.fillMaxWidth().weight(1f).padding(1.dp),
+            active = s.metro, activeColor = Pal.green, fontSize = 6.2f
+        ) { vm.toggleMetro() }
+        Text(
+            (if (s.audioOk) "Audio OK" else "Audio not running") + "   voices " + s.voices + "   dropouts " + s.underruns,
+            color = if (s.audioOk && s.underruns == 0) Pal.green else Pal.orange, fontSize = fsp(6f), fontWeight = FontWeight.Bold,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp * u)
+        )
     }
 }
 

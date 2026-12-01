@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -67,10 +68,13 @@ fun ImageConsoleApp(vm: ArrangerViewModel) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().aspectRatio(PW / PH)) {
                     PanelImage(vm, s, Modifier.fillMaxSize()) { direct = it }
-                    // Pages (Style, Voice, Menu, Setting, Slider, Pads, Registration, User) open ONLY in the upper panel area,
-                    // above the section strip. The section buttons, START/STOP and the keyboard stay visible and playable,
+                    // Pages (Style, Voice, Menu, Setting, Slider, Pads, Registration, User) open in a LCD-shaped window in the middle of the
+                    // upper panel (same shape as the LCD, a bit larger), above the section strip. The section buttons, START/STOP and the keyboard stay visible and playable,
                     // so you can play and adjust settings at the same time. EXIT / BACK / the phone back button close the page.
-                    if (s.screen != null) PageOverlay(vm, s, direct, Modifier.fillMaxWidth().fillMaxHeight(0.79f))
+                    if (s.screen != null) PageOverlay(
+                        vm, s, direct,
+                        Modifier.align(Alignment.TopCenter).fillMaxHeight(0.79f).aspectRatio(1000f / 565f, matchHeightConstraintsFirst = true)
+                    )
                 }
                 ScreenshotKeyboard(vm, s, Modifier.fillMaxWidth().weight(1f))
             }
@@ -85,7 +89,7 @@ private fun PageOverlay(vm: ArrangerViewModel, s: UiState, direct: Boolean, modi
             .background(Brush.verticalGradient(listOf(Color(0xFF0B0F18), Color(0xFF020306))))
             .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
-        val sc = (maxHeight.value / 170f).coerceIn(0.55f, 1.0f)
+        val sc = (maxHeight.value / 130f).coerceIn(0.6f, 1.3f)
         val d = LocalDensity.current
         val shape = RoundedCornerShape(6.dp)
         CompositionLocalProvider(LocalScale provides sc, LocalDensity provides Density(d.density, 1f)) {

@@ -292,26 +292,26 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, 
             Modifier
                 .fillMaxWidth()
                 .height((13f * u).dp)
-                .background(Brush.horizontalGradient(listOf(Color(0xFF102446), Color(0xFF1A386B), Color(0xFF102446))))
+                .background(Brush.horizontalGradient(listOf(Color(0xFFFF8F00), Color(0xFFE65100))))
                 .padding(horizontal = (3f * u).dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FlagBadge(Modifier.size(width = (10f * u).dp, height = (6f * u).dp))
             Text(
-                " MAIN PAGE", color = Pal.goldBright, fontSize = fsp(6.5f), fontWeight = FontWeight.ExtraBold,
+                " MAIN PAGE", color = Color.White, fontSize = fsp(6.5f), fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, softWrap = false, modifier = Modifier.weight(1f)
             )
             val pulse by animateFloatAsState(if (s.running && s.beat % 2 == 1) 1f else 0.25f, tween(140), label = "beatPulse")
             Box(Modifier.padding(end = (2f * u).dp).size((4f * u).dp).alpha(pulse).clip(CircleShape).background(Pal.blueGlow))
             Text(
-                sec.label + "  " + s.chordText, color = Pal.goldBright, fontSize = fsp(6f), fontWeight = FontWeight.Bold,
+                sec.label + "  " + s.chordText, color = Color(0xFFFFF3C4), fontSize = fsp(6f), fontWeight = FontWeight.Bold,
                 maxLines = 1, softWrap = false
             )
         }
         // ---- body ----
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                MiniCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF3A1414), onClick = { vm.openScreen(Screen.STYLE) }) {
+                MiniCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF6B1B1B), onClick = { vm.openScreen(Screen.STYLE) }) {
                     Column {
                         Text(
                             st?.name ?: "Style", color = Pal.text, fontSize = fsp(6.8f), fontWeight = FontWeight.Bold,
@@ -330,8 +330,11 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, 
                             fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
                         )
                     }
-                    MiniCell(Modifier.weight(1f).fillMaxHeight(), onClick = { vm.openUserPage() }) {
-                        Text("USER", color = Pal.blueGlow, fontSize = fsp(5.4f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    MiniCell(Modifier.weight(1f).fillMaxHeight(), onClick = { vm.applyOts(((s.activeOts + 1) % 4 + 4) % 4) }) {
+                        Text(
+                            "KBD " + (if (s.activeOts >= 0) (s.activeOts + 1).toString() else "-"), color = Color(0xFF6FC3FF), fontSize = fsp(5.4f),
+                            fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
+                        )
                     }
                 }
             }

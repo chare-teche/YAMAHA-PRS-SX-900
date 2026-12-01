@@ -218,6 +218,130 @@ object MusicStudioStyle {
             emptyList(), false, warnings)
     }
 
+    // ---------------------------------------------------------------------------------------------------------
+    // Big files: read a Music Studio style of ANY size from a file on disk, skipping the embedded samples
+    // without loading them. Only the header, the section records and the note tracks are kept (a few KB).
+    // ---------------------------------------------------------------------------------------------------------
+    private class Win(private val raf: java.io.RandomAccessFile) {
+        val length: Long = raf.length()
+        private val buf = ByteArray(1 shl 20)
+        private var start = -1L
+        private var cnt = 0
+        fun b(pos: Long): Int {
+            if (pos < 0L || pos >= length) return -1
+            if (pos < start || pos >= start + cnt) {
+                raf.seek(pos)
+                cnt = raf.read(buf, 0, buf.size)
+                start = pos
+                if (cnt <= 0) { cnt = 0; return -1 }
+            }
+            return buf[(pos - start).toInt()].toInt() and 255
+        }
+        fun u16(pos: Long): Int = b(pos) or (b(pos + 1) shl 8)
+        fun u32(pos: Long): Long = u16(pos).toLong() or (u16(pos + 2).toLong() shl 16)
+        fun bytes(pos: Long, n: Long): ByteArray {
+            val a = ByteArray(n.toInt())
+            raf.seek(pos)
+            raf.readFully(a)
+            return a
+        }
+    }
+
+    private fun readStrW(w: Win, p: Long): String? {
+        if (p < 0L || p + 4 > w.length) return null
+        val n = w.u32(p)
+        if (n < 6L || n > 120L || p + 4 + n > w.length) return null
+        val len = n.toInt()
+        var cr = false
+        val sb = StringBuilder()
+        for (i in 0 until len) {
+            val c = w.b(p + 4 + i)
+            if (c == 13) cr = true
+            if ((c < 32 && c != 13) || c > 126) return null
+            sb.append(c.toChar())
+        }
+        val s = sb.toString()
+        return if (cr && s.contains("\r1.4.6")) s else null
+    }
+
+    private fun recordEndW(w: Win, p: Long): Long {
+        if (p < 1L || p + 0x60 > w.length) return -1L
+        if (w.b(p - 1) > 127) return -1L
+        var z = -1
+        for (i in 0 until 32) if (w.b(p + i) == 0) { z = i; break }
+        if (z <= 0) return -1L
+        for (i in 0 until z) { val c = w.b(p + i); if (c < 32 || c >= 127) return -1L }
+        for (i in z until 32) if (w.b(p + i) != 0) return -1L
+        val rate = w.u16(p + 0x20)
+        if (rate !in 4000..192000) return -1L
+        val bits = w.b(p + 0x22)
+        val ch = w.b(p + 0x23)
+        if ((bits != 8 && bits != 16) || (ch != 1 && ch != 2)) return -1L
+        val frames = w.u32(p + 0x2c)
+        if (frames <= 0L) return -1L
+        val end = p + 0x60 + frames * ch * (bits / 8)
+        return if (end > w.length) -1L else end
+    }
+
+    private fun sampleEndW(w: Win, noteByte: Long): Long {
+        var p = noteByte + 1
+        var end = -1L
+        var guard = 0
+        while (guard++ < 4096) {
+            val e = recordEndW(w, p)
+            if (e < 0L) break
+            end = e
+            p = e + 1
+        }
+        return end
+    }
+
+    private fun idHexW(w: Win, o: Long): String {
+        val sb = StringBuilder()
+        for (k in 0 until 4) sb.append(String.format("%02x", w.b(o + k)))
+        return sb.toString()
+    }
+
+    /** Returns a small copy of the style (same format, samples removed) that [parse] reads exactly like the original. */
+    fun slimFile(f: java.io.File, maxOut: Long): ByteArray {
+        java.io.RandomAccessFile(f, "r").use { raf ->
+            val w = Win(raf)
+            val len = w.length
+            if (len < 0x60L) throw FormatException("Not a Music Studio Rhythm style file")
+            for (i in MAGIC.indices) if (w.b(i.toLong()) != (MAGIC[i].toInt() and 255)) throw FormatException("Not a Music Studio Rhythm style file")
+            val n = w.u32(0x20L)
+            if (n < 2L || n > 64L || 0x24L + n * REC + 8 > len) throw FormatException("Style header is damaged")
+            val headEnd = 0x24L + n * REC + 4
+            val out = java.io.ByteArrayOutputStream()
+            out.write(w.bytes(0L, headEnd))
+            val known = HashSet<String>()
+            for (i in 1 until n.toInt()) known.add(idHexW(w, 0x24L + i.toLong() * REC))
+            var p = headEnd
+            while (p + 8 < len) {
+                var next = -1L
+                val s = readStrW(w, p)
+                if (s != null) {
+                    val body = p + 4 + w.u32(p)
+                    val se = if (body + 0x95 < len) sampleEndW(w, body + 0x93) else -1L
+                    if (se >= 0L) {
+                        next = se                                   // embedded samples: jump over them, never load
+                    } else if (body + 0x217 <= len && destFor(cleanName(s)) >= 0 && known.contains(idHexW(w, body))) {
+                        val cntOff = body + 0x213
+                        val cnt = w.u32(cntOff)
+                        val end = cntOff + 4 + cnt * 24
+                        if (cnt in 0L..20000L && end <= len) {
+                            if (out.size().toLong() + (end - p) > maxOut) throw FormatException("Too many notes for this phone's memory")
+                            out.write(w.bytes(p, end - p))
+                            next = end
+                        }
+                    }
+                }
+                p = if (next >= 0L) next else p + 1
+            }
+            return out.toByteArray()
+        }
+    }
+
     private fun casm(): List<CasmEntry> = (8..15).map { ch ->
         CasmEntry(ch, "Ch " + (ch + 1), ch, 0, if (ch <= 9) 0 else 2, false, 5, 0, 127, 1)
     }

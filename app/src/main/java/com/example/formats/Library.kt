@@ -135,6 +135,25 @@ object Library {
             val bos = ByteArrayOutputStream()
             val head = ByteArray(8)
             val got = readUpTo(ins, head, 8)
+            // Music Studio files can be huge (embedded samples). Stream them to a temp file, then keep only what the app plays.
+            if (got == 8 && String(head, 0, 8, Charsets.US_ASCII) == "Music St") {
+                val tmp = java.io.File.createTempFile("msr", ".tmp")
+                try {
+                    tmp.outputStream().buffered(1024 * 1024).use { os ->
+                        os.write(head, 0, got)
+                        ins.copyTo(os, 256 * 1024)
+                    }
+                    val isRhythm = tmp.inputStream().use { i ->
+                        val b = ByteArray(19)
+                        i.read(b) == 19 && String(b, Charsets.US_ASCII) == "Music Studio Rhythm"
+                    }
+                    if (isRhythm) return@use MusicStudioStyle.slimFile(tmp, limit)
+                    if (tmp.length() > limit) throw tooBig()
+                    return@use tmp.readBytes()
+                } finally {
+                    tmp.delete()
+                }
+            }
             val isMidi = got == 8 && head[0] == 'M'.code.toByte() && head[1] == 'T'.code.toByte() &&
                 head[2] == 'h'.code.toByte() && head[3] == 'd'.code.toByte()
             bos.write(head, 0, got)
