@@ -30,7 +30,7 @@ class MidiData(
  * (use [isNoteOff]) so callers can decide.
  */
 object MidiReader {
-    const val MAX_BYTES = 64 * 1024 * 1024
+    const val MAX_BYTES = Int.MAX_VALUE
     private const val MAX_EVENTS = 4_000_000
 
     fun isNoteOff(e: MidiEvent): Boolean = e.type == 0x80 || (e.type == 0x90 && e.d2 == 0)
@@ -44,7 +44,7 @@ object MidiReader {
 
     fun read(d: ByteArray): MidiData {
         if (d.size < 14) throw FormatException("File too small to be a MIDI file")
-        if (d.size > MAX_BYTES) throw FormatException("File too large (over 64 MB)")
+        if (d.size > MAX_BYTES) throw FormatException("File too large")
         if (!(d[0] == 'M'.code.toByte() && d[1] == 'T'.code.toByte() && d[2] == 'h'.code.toByte() && d[3] == 'd'.code.toByte()))
             throw FormatException("Not a MIDI file (missing MThd header)")
         val hdrLen = u32(d, 4).toInt()

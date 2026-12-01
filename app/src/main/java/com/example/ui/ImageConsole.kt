@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,13 +65,16 @@ fun ImageConsoleApp(vm: ArrangerViewModel) {
         val scale = (maxHeight.value / 360f).coerceIn(0.8f, 1.6f)
         CompositionLocalProvider(LocalScale provides scale) {
             Column(Modifier.fillMaxSize()) {
-                PanelImage(vm, s, Modifier.fillMaxWidth().aspectRatio(PW / PH)) { direct = it }
+                Box(Modifier.fillMaxWidth().aspectRatio(PW / PH)) {
+                    PanelImage(vm, s, Modifier.fillMaxSize()) { direct = it }
+                    // Pages (Style, Voice, Menu, Setting, Slider, Pads, Registration, User) open ONLY in the upper panel area,
+                    // above the section strip. The section buttons, START/STOP and the keyboard stay visible and playable,
+                    // so you can play and adjust settings at the same time. EXIT / BACK / the phone back button close the page.
+                    if (s.screen != null) PageOverlay(vm, s, direct, Modifier.fillMaxWidth().fillMaxHeight(0.79f))
+                }
                 ScreenshotKeyboard(vm, s, Modifier.fillMaxWidth().weight(1f))
             }
         }
-        // Big pages (Style, Voice, Menu, Setting, Slider, Pads, Registration, User) open full screen so that
-        // every name and every setting is readable. EXIT / BACK / the phone back button return to the panel.
-        if (s.screen != null) PageOverlay(vm, s, direct, Modifier.fillMaxSize())
     }
 }
 
@@ -79,17 +83,17 @@ private fun PageOverlay(vm: ArrangerViewModel, s: UiState, direct: Boolean, modi
     BoxWithConstraints(
         modifier
             .background(Brush.verticalGradient(listOf(Color(0xFF0B0F18), Color(0xFF020306))))
-            .padding(horizontal = 8.dp, vertical = 5.dp)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
     ) {
-        val sc = (maxHeight.value / 240f).coerceIn(1.0f, 1.5f)
+        val sc = (maxHeight.value / 170f).coerceIn(0.55f, 1.0f)
         val d = LocalDensity.current
-        val shape = RoundedCornerShape(10.dp)
+        val shape = RoundedCornerShape(6.dp)
         CompositionLocalProvider(LocalScale provides sc, LocalDensity provides Density(d.density, 1f)) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .clip(shape)
-                    .border(1.5.dp, Brush.verticalGradient(listOf(Pal.goldBright, Pal.gold, Color(0xFF6B5420))), shape)
+                    .border(1.dp, Brush.verticalGradient(listOf(Pal.goldBright, Pal.gold, Color(0xFF6B5420))), shape)
             ) {
                 LcdPages(vm, s, Modifier.fillMaxSize(), direct)
             }
