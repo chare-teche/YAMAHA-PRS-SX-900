@@ -35,14 +35,14 @@ import kotlinx.coroutines.launch
 enum class Screen { VOICE, STYLE, MIXER, PADS, REGIST, SETTINGS, USER }
 
 enum class KeyLayout(val label: String, val lo: Int, val hi: Int) {
-    K49("49 keys", 36, 84), K61("61 keys", 36, 96), K76("76 keys", 28, 103), K88("88 keys", 21, 108)
+    K49("49 keys", 36, 84), K61("61 keys", 36, 96), K76("76 keys", 28, 103), K88("88 keys", 21, 108),
+    /** ORG style: 7 to 32 white keys visible, anywhere in C1 - C8. */
+    ORG("ORG 7-32 keys", 24, 108)
 }
 
 /** Parts in display order: RIGHT 1, RIGHT 2, RIGHT 3, LEFT. */
 /** One row of the USER browser. */
 data class UserEntry(val name: String, val docId: String, val isDir: Boolean, val kind: Kind)
-
-data class DrumKitItem(val id: String, val name: String)
 
 /** State of the USER (file browser) page. level 0 = list of added folders. */
 data class UserState(
@@ -67,10 +67,10 @@ data class PartUi(
 data class UiState(
     val screen: Screen? = null,
     val parts: List<PartUi> = listOf(
-        PartUi("RIGHT 1", true, 0),
-        PartUi("RIGHT 2", false, 3),
-        PartUi("RIGHT 3", false, 6),
-        PartUi("LEFT", false, 3)
+        PartUi("UPPER", true, 0),
+        PartUi("MIX 1", false, 3),
+        PartUi("MIX 2", false, 6),
+        PartUi("SPLIT", false, 3)
     ),
     val selectedPart: Int = 0,
     val styleIdx: Int = 0,
@@ -85,12 +85,10 @@ data class UiState(
     val chordText: String = "C Maj",
     /** User chord mode: 0 = automatic, 1/2/3 = the chord changes only when that many keys are held. */
     val chordKeys: Int = 0,
+    /** SPLIT button pressed: the next key touched becomes the split point. */
+    val splitSetMode: Boolean = false,
     val skin: Int = 0,
     val kitName: String = "",
-    val drumKits: List<DrumKitItem> = emptyList(),
-    val activeKitId: String = "",
-    val rhythm1KitId: String = "",
-    val rhythm2KitId: String = "",
     val acmp: Boolean = true,
     val autoFill: Boolean = true,
     val syncStart: Boolean = false,
@@ -120,21 +118,20 @@ data class UiState(
     val peak: Float = 0f,
     val user: UserState = UserState(),
     // keyboard settings
-    val keyLayout: KeyLayout = KeyLayout.K61,
+    val keyLayout: KeyLayout = KeyLayout.ORG,
     val keyHeight: Float = 0.51f,       // share of the screen height used by the keyboard (the control deck gets the rest)
     val visibleWhites: Int = 15,
-    val startIdx: Int = 7,              // first visible white key (index in the layout)
+    val startIdx: Int = 14,             // first visible white key (index in the layout; ORG layout starts at C1, so 14 = C3)
     val blackWidth: Float = 0.60f,      // black key width relative to a white key
     val blackHeight: Float = 0.62f,     // black key length relative to a white key
     val showLabels: Boolean = true,
     val fixedVelocity: Boolean = false,
-    val bufferFrames: Int = 256,
-    val metro: Boolean = false
+    val bufferFrames: Int = 256
 )
 
 class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
-        val PART_CH = intArrayOf(6, 7, 8, 10)  // RIGHT1, RIGHT2, RIGHT3, LEFT
+        val PART_CH = intArrayOf(6, 7, 8, 10)  // UPPER, MIX 1, MIX 2, SPLIT
     }
 
     val engine = SynthEngine()
@@ -174,13 +171,13 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------
     private fun loadState(): UiState {
         val d = UiState()
-        val layout = KeyLayout.values().getOrElse(prefs.getInt("layout", d.keyLayout.ordinal)) { d.keyLayout }
+        val layout = KeyLayout.ORG
         val regs = List(8) { prefs.getString("reg$it", "") ?: "" }
         return d.copy(
             keyLayout = layout,
             keyHeight = prefs.getFloat("keyHeight3", d.keyHeight),
-            visibleWhites = prefs.getInt("visible", d.visibleWhites),
-            startIdx = prefs.getInt("startIdx", d.startIdx),
+            visibleWhites = prefs.getInt("orgKeys", d.visibleWhites).coerceIn(7, 32),
+            startIdx = prefs.getInt("orgStart", d.startIdx).coerceIn(0, 49 - 7),
             blackWidth = prefs.getFloat("blackW", d.blackWidth),
             blackHeight = prefs.getFloat("blackH", d.blackHeight),
             showLabels = prefs.getBoolean("labels", d.showLabels),
@@ -193,8 +190,6 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             tone = prefs.getInt("tone", d.tone).coerceIn(0, 2),
             chordKeys = prefs.getInt("chordKeys", 0).coerceIn(0, 3),
             skin = prefs.getInt("skin", 0).coerceIn(0, 2),
-            rhythm1KitId = prefs.getString("rhythm1DrumKit", "") ?: "",
-            rhythm2KitId = prefs.getString("rhythm2DrumKit", "") ?: "",
             regs = regs,
             tempo = Styles.all[0].tempo,
             timeSig = Styles.all[0].timeSig
@@ -265,6 +260,11 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------
     fun noteDown(n: Int, yFrac: Float) {
         val s = _ui.value
+        if (s.splitSetMode) {
+            setSplit(n)
+            _ui.update { it.copy(splitSetMode = false, banner = "Split point: " + Chords.NOTE_NAMES[n % 12] + (n / 12 - 1)) }
+            return
+        }
         val vel = if (s.fixedVelocity) 100 else (45 + yFrac.coerceIn(0f, 1f) * 82f).toInt()
         val left = n <= s.splitNote
         val sent = ArrayList<Int>()
@@ -467,33 +467,6 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         save { putInt("skin", k) }
     }
 
-    private var metroJob: kotlinx.coroutines.Job? = null
-
-    /** Metronome click on the drum channel, at the current tempo. */
-    fun toggleMetro() {
-        val on = !_ui.value.metro
-        metroJob?.cancel()
-        metroJob = null
-        if (on) {
-            metroJob = viewModelScope.launch {
-                var n = 0
-                while (true) {
-                    engine.noteOn(9, if (n % 4 == 0) 34 else 33, 100)
-                    n++
-                    delay(60000L / _ui.value.tempo.coerceAtLeast(30))
-                }
-            }
-        }
-        _ui.update { it.copy(metro = on, banner = if (on) "Metronome ON" else "Metronome OFF") }
-    }
-
-    /** Power button: stops the style and silences every note. */
-    fun panic() {
-        allNotesOff()
-        if (engine.pubRunning) engine.send(Cmd(Op.STOP))
-        _ui.update { it.copy(banner = "ALL SOUND OFF") }
-    }
-
     fun toggleLock() = _ui.update { it.copy(panelLock = !it.panelLock, banner = if (!it.panelLock) "PANEL LOCK ON" else "PANEL LOCK OFF") }
 
     // ------------------------------------------------------------------
@@ -620,10 +593,18 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         allNotesOff()
         _ui.update { s ->
             val whites = whiteCount(s.keyLayout)
-            val vis = v.coerceIn(8, whites)
+            val vis = v.coerceIn(7, minOf(32, whites))
             s.copy(visibleWhites = vis, startIdx = s.startIdx.coerceIn(0, whites - vis))
         }
-        save { putInt("visible", _ui.value.visibleWhites) }
+        save { putInt("orgKeys", _ui.value.visibleWhites) }
+    }
+
+    /** Start octave of the visible keys (ORG layout starts at C1). */
+    fun setStartOctave(o: Int) = setStartIdx((o - 1) * 7)
+
+    fun toggleSplitSet() {
+        if (locked()) return
+        _ui.update { it.copy(splitSetMode = !it.splitSetMode, banner = if (!it.splitSetMode) "Touch a key to set the split point" else "Split point unchanged") }
     }
 
     fun setStartIdx(v: Int) {
@@ -631,7 +612,7 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             val max = (whiteCount(s.keyLayout) - s.visibleWhites).coerceAtLeast(0)
             s.copy(startIdx = v.coerceIn(0, max))
         }
-        save { putInt("startIdx", _ui.value.startIdx) }
+        save { putInt("orgStart", _ui.value.startIdx) }
     }
 
     fun setBuffer(frames: Int) {
@@ -777,210 +758,34 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun kitFile(): File = File(File(getApplication<Application>().filesDir, "library").also { it.mkdirs() }, "kit.instrument")
 
-    private fun kitDir(): File =
-        File(getApplication<Application>().filesDir, "library/drum-kits")
-            .also { it.mkdirs() }
-
-    /** Save every imported kit separately. */
+    /** Music Studio drum kit (.Instrument): its sounds replace the built-in recorded drums note by note. Kept for the next start. */
     private fun importKit(uri: Uri, name: String) {
-        _ui.update {
-            it.copy(user = it.user.copy(
-                busy = true,
-                message = "Reading drum kit " + name + " ..."
-            ))
-        }
-
+        _ui.update { it.copy(user = it.user.copy(busy = true, message = "Reading drum kit " + name + " ...")) }
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val res = withContext(Dispatchers.IO) {
                 runCatching {
-                    val bytes = Library.readBytes(
-                        getApplication<Application>().contentResolver, uri
-                    )
-                    val set = MusicStudioKit.parse(bytes)
-                        ?: throw FormatException("Unsupported drum kit file.")
-
-                    val safe = name.replace(
-                        Regex("[^A-Za-z0-9._-]"), "_"
-                    ).take(60)
-
-                    val id = java.util.UUID.randomUUID().toString() + "__" + safe
-                    File(kitDir(), id).writeBytes(bytes)
-
-                    Triple(id, set, name)
+                    val bytes = Library.readBytes(getApplication<Application>().contentResolver, uri)
+                    val set = MusicStudioKit.parse(bytes) ?: throw FormatException("This is not a readable drum kit file (only drum kits are supported, not pitched voices)")
+                    kitFile().writeBytes(bytes)
+                    set
                 }
             }
-
-            result.onSuccess { (id, set, displayName) ->
+            res.onSuccess { set ->
                 engine.setDrumSamples(DrumSampleSet.default.overlay(set))
-                save { putString("activeDrumKit", id) }
-
-                val item = DrumKitItem(id, displayName)
-                _ui.update {
-                    it.copy(
-                        kitName = displayName,
-                        activeKitId = id,
-                        drumKits = it.drumKits + item,
-                        banner = "DRUM KIT: " + displayName
-                    )
-                }
-
-                userMsg(
-                    displayName + ": loaded " + set.noteCount +
-                    " sounds. Missing notes use built-in drums."
-                )
+                _ui.update { it.copy(kitName = name, banner = "DRUM KIT: " + name) }
+                userMsg(name + ": drum kit loaded, " + set.noteCount + " sounds. Notes the kit does not have keep the built-in drums.")
             }.onFailure { err ->
-                userMsg(name + ": " + (err.message ?: "Import failed."))
+                userMsg(name + ": " + (if (err is FormatException) err.message ?: "Unsupported file" else "Could not read the file"))
             }
         }
     }
 
-    /** Select a saved kit, or restore built-in sounds. */
-    fun selectDrumKit(id: String) {
-        if (id.isEmpty()) {
-            engine.setDrumSamples(DrumSampleSet.default)
-            save { putString("activeDrumKit", "") }
-            _ui.update {
-                it.copy(
-                    kitName = "",
-                    activeKitId = "",
-                    banner = "BUILT-IN DRUM KIT"
-                )
-            }
-            userMsg("Built-in drum kit selected.")
-            return
-        }
-
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val file = File(kitDir(), id)
-                    require(file.isFile) { "Saved kit not found." }
-                    MusicStudioKit.parse(file.readBytes())
-                        ?: throw FormatException("Saved kit is invalid.")
-                }
-            }
-
-            result.onSuccess { set ->
-                engine.setDrumSamples(DrumSampleSet.default.overlay(set))
-                save { putString("activeDrumKit", id) }
-
-                val displayName = _ui.value.drumKits
-                    .firstOrNull { it.id == id }?.name ?: id
-
-                _ui.update {
-                    it.copy(
-                        kitName = displayName,
-                        activeKitId = id,
-                        banner = "DRUM KIT: " + displayName
-                    )
-                }
-                userMsg(displayName + " selected: " + set.noteCount + " sounds.")
-            }.onFailure { err ->
-                userMsg("Could not select kit: " + (err.message ?: "Error"))
-            }
-        }
-    }
-
-    /** Assign an independent saved drum kit to RHYTHM1 or RHYTHM2. */
-    fun selectDrumKitForTrack(track: Int, id: String) {
-        if (track != Track.RHYTHM1 && track != Track.RHYTHM2) return
-
-        val key = if (track == Track.RHYTHM1) "rhythm1DrumKit" else "rhythm2DrumKit"
-
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    if (id.isEmpty()) {
-                        DrumSampleSet.default
-                    } else {
-                        val file = File(kitDir(), id)
-                        require(file.isFile) { "Saved kit not found." }
-                        MusicStudioKit.parse(file.readBytes())
-                            ?: throw FormatException("Saved kit is invalid.")
-                    }
-                }
-            }
-
-            result.onSuccess { set ->
-                engine.setDrumSamplesForTrack(
-                    track,
-                    if (id.isEmpty()) set else DrumSampleSet.default.overlay(set)
-                )
-                save { putString(key, id) }
-
-                _ui.update {
-                    if (track == Track.RHYTHM1) it.copy(rhythm1KitId = id)
-                    else it.copy(rhythm2KitId = id)
-                }
-
-                val trackName = if (track == Track.RHYTHM1) "RHYTHM1" else "RHYTHM2"
-                val kitName = _ui.value.drumKits.firstOrNull { it.id == id }?.name
-                    ?: if (id.isEmpty()) "BUILT-IN" else id
-                userMsg("$trackName kit: $kitName")
-            }.onFailure { err ->
-                userMsg("Track kit selection failed: " + (err.message ?: "Error"))
-            }
-        }
-    }
-
-    /** Restore the kit library and last selected kit at startup. */
     private fun restoreKit() {
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val files = kitDir().listFiles()
-                        ?.filter { it.isFile }
-                        ?.sortedBy { it.name }
-                        ?: emptyList()
-
-                    val items = files.map {
-                        DrumKitItem(
-                            it.name,
-                            it.name.substringAfter("__", it.name)
-                        )
-                    }
-
-                    val savedId = prefs.getString("activeDrumKit", "") ?: ""
-                    val activeFile = files.firstOrNull { it.name == savedId }
-                    val activeSet = activeFile?.let {
-                        MusicStudioKit.parse(it.readBytes())
-                    }
-
-                    Triple(items, savedId, activeSet)
-                }
-            }
-
-            result.onSuccess { (items, savedId, set) ->
-                if (set != null) {
-                    engine.setDrumSamples(DrumSampleSet.default.overlay(set))
-                } else {
-                    engine.setDrumSamples(DrumSampleSet.default)
-                }
-
-                val validId = if (set != null) savedId else ""
-                val activeName = items.firstOrNull {
-                    it.id == validId
-                }?.name ?: ""
-
-                if (validId.isEmpty()) {
-                    save { putString("activeDrumKit", "") }
-                }
-
-                _ui.update {
-                    it.copy(
-                        drumKits = items,
-                        activeKitId = validId,
-                        kitName = activeName
-                    )
-                }
-
-                // Restore the two independent arranger rhythm banks.
-                selectDrumKitForTrack(Track.RHYTHM1, _ui.value.rhythm1KitId)
-                selectDrumKitForTrack(Track.RHYTHM2, _ui.value.rhythm2KitId)
-            }.onFailure { err ->
-                userMsg("Kit restore failed: " + (err.message ?: "Error"))
-            }
+            val set = withContext(Dispatchers.IO) { runCatching { kitFile().takeIf { it.exists() }?.readBytes()?.let { MusicStudioKit.parse(it) } }.getOrNull() }
+            if (set != null) engine.setDrumSamples(DrumSampleSet.default.overlay(set))
         }
     }
 
