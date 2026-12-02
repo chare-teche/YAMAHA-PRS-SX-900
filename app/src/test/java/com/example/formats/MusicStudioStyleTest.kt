@@ -5,10 +5,45 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 
 class MusicStudioStyleTest {
     private fun load(): ByteArray =
         javaClass.getResourceAsStream("/styles/tegri_notes_only.Style")!!.readBytes()
+
+    private fun style149Fixture(): ByteArray {
+        fun putU32(out: ByteArrayOutputStream, value: Int) {
+            repeat(4) { out.write(value ushr (it * 8) and 255) }
+        }
+        val out = ByteArrayOutputStream()
+        out.write("Music Studio Rhythm\r1.4.9".toByteArray(Charsets.US_ASCII))
+        repeat(0x20 - out.size()) { out.write(0) }
+        putU32(out, 2)
+
+        val records = ByteArray(2 * 0x94)
+        fun record(index: Int, id: Int, name: String) {
+            val offset = index * 0x94
+            repeat(4) { records[offset + it] = (id ushr (it * 8)).toByte() }
+            val text = name.toByteArray(Charsets.US_ASCII)
+            text.copyInto(records, offset + 9)
+            records[offset + 0x30] = 0xD0.toByte()
+            records[offset + 0x31] = 0x07
+            records[offset + 0x3e] = 110
+        }
+        record(0, 1, "Variation 1")
+        record(1, 2, "Intro 1")
+        out.write(records)
+        putU32(out, 0)
+
+        val trackName = "Bass\r1.4.9".toByteArray(Charsets.US_ASCII)
+        putU32(out, trackName.size)
+        out.write(trackName)
+        putU32(out, 1)
+        repeat(0x20f) { out.write(0) }
+        putU32(out, 1)
+        listOf(2, 1, 36, 100, 0, 500).forEach { putU32(out, it) }
+        return out.toByteArray()
+    }
 
     @Test fun recognisesTheFormat() {
         assertTrue(MusicStudioStyle.isStyle(load()))
@@ -26,6 +61,15 @@ class MusicStudioStyleTest {
         assertEquals(52, a.notes.size)
         assertEquals(2000L, a.endTick - a.startTick)
         assertTrue(a.notes.all { it.tick in 0..2000 && it.note in 0..127 && it.vel in 1..127 })
+    }
+
+    @Test fun readsVersion149RecordsAndKeepsFirstSection() {
+        val d = MusicStudioStyle.parse(style149Fixture())
+        assertEquals(110, d.tempoBpm)
+        assertEquals(1, d.sections.size)
+        assertEquals("Main A", d.sections.single().name)
+        assertEquals(1, d.sections.single().notes.size)
+        assertEquals(36, d.sections.single().notes.single().note)
     }
 
     @Test fun convertsToAPlayableStyle() {

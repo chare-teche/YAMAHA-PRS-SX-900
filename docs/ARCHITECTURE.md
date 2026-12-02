@@ -23,9 +23,9 @@ Compose input calls `ArrangerViewModel`; the view model sends small `Cmd` messag
 ## File loading and format support
 
 - Yamaha SFF1/SFF2 `.STY` is parsed by `StyParser` (MIDI events, sections, CASM, and OTS) and converted by `StyleConverter`. The tests use the real `.STY` files in `app/src/test/resources/sty/`.
-- Music Studio Rhythm `.Style` is parsed by `MusicStudioStyle`; `tegri_notes_only.Style` is a real test fixture. It imports style notes/sections, but embedded audio is not used by playback.
+- Music Studio Rhythm `.Style` versions 1.4.6 and 1.4.9 are parsed by `MusicStudioStyle`; 1.4.9 uses 148-byte section records and can start with a section rather than a title. The parser imports note-based style sections but skips embedded samples. The supplied Abeni Jps Rock 1.4.6 file contains audio/sample blocks and no recognized sequenced note tracks, so it is not playable through the current style model.
 - Music Studio drum `.Instrument` kits are parsed by `MusicStudioKit`; two real drum-kit fixtures are under `app/src/test/resources/kits/`. Pitched `.Instrument` voices are not supported.
-- `FileInspector` streams an inventory/preview for unknown binaries, ZIP packages, and MIDI-like files; it does not claim unsupported content is playable. `.SET`, `.RGT`, `.PAD`, and general MIDI playback are not implemented.
+- `FileInspector` streams an inventory/preview for unknown binaries, ZIP packages, and MIDI-like files; it does not claim unsupported content is playable. `.SET`, `.RGT`, `.PAD`, and general MIDI playback are not implemented. The supplied MINTESON `.Set` is 1.53 GB and contains a Music Studio Music container with embedded section-like records, but the record-to-style/sample relationships have not been verified; the app must not claim to play it.
 - `Library` streams file reads and skips oversized MIDI chunks, but files that must be materialized as byte arrays are capped at 30% of the app heap (and below the JVM array limit); Music Studio rhythm slimming also has a memory ceiling. This is a known mismatch with the requested unlimited-import/streaming-storage goal, not an unlimited importer.
 
 `FormatLoader<T>` defines `canLoad`/`parse`/`preview`, and `StyleLoaderRegistry` routes recognized style imports to wrappers around the tested readers. Unknown files continue through `FileInspector` as streamed, non-playable inspection reports; they are not guessed or presented as playable.
@@ -38,11 +38,11 @@ References A (LCD pages), B (numbered 55-button map/control strip/keyboard), and
 
 ## Known gaps and exact inputs needed
 
-1. Two or three representative ORG Music Studio rhythm `*.style` files, including files with embedded samples if that playback is expected.
-2. One representative ORG `*.set` file to inspect its real structure before implementing a set parser.
-3. If pitched sampled voices are requested, one or two pitched-voice Music Studio `*.Instrument` files; the supplied `.Instrument` files are being checked against the existing drum-kit reader and must not be assumed to be pitched voices.
+1. The supplied MINTESON `.Set` is available for analysis, but there is no verified parser or set-backed voice/sample playback yet. A compact Music Studio export containing one identified rhythm and one identified instrument, plus confirmation of those names/programs in the source app, would help validate record relationships before enabling playback.
+2. The supplied Abeni Jps Rock `.Style` appears to be audio/sample-oriented and has no note tracks recognized by the current parser. Its section-audio playback format still needs to be identified and implemented.
+3. Pitched sampled voices in Music Studio `.Instrument`/`.Set` files are not supported by the current synthesized-voice model. The supplied instrument files are retained as analysis inputs and are not bundled in the app.
 
-Existing `.STY`, `.Style`, and drum-kit fixtures are already in the repository. The supplied `2X LIVE DRUMS.Instrument`, `2XX AS4.Instrument`, `2XX Techno.Instrument`, `2XX STANDARD.Instrument`, and `2XX AS2.Instrument` remain sample inputs only and are not bundled in the app.
+The supplied note-based 1.4.9 `.Style` and four Yamaha `.STY` samples were parsed locally with the existing readers. These user attachments are not included in the repository; CI uses portable repository fixtures and a compact 1.4.9 format regression test.
 
 ## Repository checks
 
