@@ -47,7 +47,10 @@ class StyParserTest {
     }
 
     @Test fun disko_basicsAndSections() {
-        val d = StyParser.parse(load("DISKO_2018_S362.STY"))
+        val bytes = load("DISKO_2018_S362.STY")
+        val loader = StyleLoaderRegistry.find("DISKO_2018_S362.STY", bytes)
+        assertTrue(loader === YamahaSffStyleLoader)
+        val d = StyParser.parse(bytes)
         assertEquals("SFF2", d.format)
         assertEquals(117, d.tempoBpm)
         assertEquals(4, d.tsNum); assertEquals(4, d.tsDen)
@@ -60,6 +63,11 @@ class StyParserTest {
         assertEquals(362, byName["Main C"]!!.notes.size)
         // every note lies inside its section
         for (s in d.sections) for (n in s.notes) assertTrue(n.tick >= 0 && n.tick < s.endTick - s.startTick && n.len >= 1)
+    }
+
+    @Test fun styleLoaderRegistryDoesNotClaimPlainMidi() {
+        val bytes = smf(0x00, 0x90, 0x3C, 0x40, 0x10, 0x80, 0x3C, 0x00, 0x00, 0xFF, 0x2F, 0x00)
+        assertTrue(StyleLoaderRegistry.find("song.mid", bytes) == null)
     }
 
     @Test fun reggae_casmAndOts() {

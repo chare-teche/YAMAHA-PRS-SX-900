@@ -36,6 +36,14 @@ class MusicStudioStyleTest {
         assertTrue(st.bar(mainA, 0).any { it.isNotEmpty() })
     }
 
+    @Test fun loaderContractRecognisesParsesAndPreviews() {
+        val bytes = load()
+        val loader = StyleLoaderRegistry.find("TEGRI.S916.Style", bytes)
+        assertTrue(loader === MusicStudioRhythmLoader)
+        val parsed = loader!!.parse("TEGRI.S916.Style", bytes)
+        assertTrue(loader.preview(parsed).contains("144 BPM"))
+    }
+
     @Test fun rejectsGarbageWithAClearMessage() {
         try { MusicStudioStyle.parse(ByteArray(300)); fail() } catch (e: FormatException) { assertTrue(e.message!!.isNotEmpty()) }
     }

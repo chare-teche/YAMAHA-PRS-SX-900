@@ -59,6 +59,8 @@ import com.example.viewmodel.KeyLayout
 import com.example.viewmodel.Screen
 import com.example.viewmodel.UiState
 
+private val PADS = listOf("Crash" to 82, "Hand Clap" to 36, "Conga" to 38, "Finger Snap" to 54)
+
 /** Pages that open INSIDE the fixed-size LCD. The LCD never grows: only its content changes. */
 @Composable
 fun LcdPages(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
