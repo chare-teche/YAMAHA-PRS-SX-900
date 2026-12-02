@@ -11,6 +11,7 @@ import com.example.formats.Kind
 import com.example.formats.Library
 import com.example.formats.MusicStudioStyle
 import com.example.formats.StyleConverter
+import com.example.formats.StyleLoaderRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
@@ -823,17 +824,21 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             val res = withContext(Dispatchers.IO) {
                 runCatching {
                     val bytes = Library.readBytes(getApplication<Application>().contentResolver, uri)
-                    val st = if (MusicStudioStyle.isStyle(bytes)) MusicStudioStyle.fromBytes(bytes, name) else StyleConverter.fromBytes(bytes, name)
+                    val loader = StyleLoaderRegistry.find(name, bytes)
+                        ?: throw FormatException("No supported style loader recognizes this file")
+                    val st = loader.parse(name, bytes)
+                    val preview = loader.preview(st)
                     // keep a copy so the style is still there after restart
                     File(libDir(), safeName(name)).writeBytes(bytes)
-                    st
+                    st to preview
                 }
             }
-            res.onSuccess { st ->
+            res.onSuccess { (st, preview) ->
                 val idx = Styles.addImported(st)
                 importedKeys[key] = idx
                 importedKeys["file:" + safeName(name)] = idx
                 selectImported(idx)
+                _ui.update { it.copy(banner = preview) }
             }.onFailure { err ->
                 val m = if (err is FormatException) err.message ?: "Unsupported file" else "Could not read the file"
                 userMsg(name + ": " + m)

@@ -4,25 +4,45 @@ package com.example.formats
  * Reader for "Music Studio Rhythm" style files (.Style). Pure Kotlin, unit tested on a real (sample-stripped) file.
  *
  * Layout (little endian), worked out from real files:
- *   0x00  "Music Studio Rhythm\r1.4.6"
- *   0x20  u32 record count, then that many 140-byte records starting at 0x24.
- *         Record 0 = the style itself (name at +9). Others = sections ("Variation 1", "Fill 2", "Intro 1", "Ending 1", "Break").
+ *   0x00  "Music Studio Rhythm\r1.4.x"
+ *   0x20  u32 record count, then that many version-specific records starting at 0x24.
+ *         1.4.6 uses 140-byte records; 1.4.9 uses 148-byte records. The first record can be a section.
  *         record: [id:4][style id:4][name:32 @+9]... [length in ticks:u16 @+0x30][tempo:u16 @+0x3e]
  *   then  a u32, then blocks:
- *     track block:      [len:u32]["Name\r1.4.6" or "Name\r1.4.6\rBank: B Program: P"][section id:4][0x20F bytes][count:u32][count x 24-byte events]
- *     instrument block: [len:u32]["Name\r1.4.6"][0x93 bytes][embedded samples] (skipped here; the app plays its own voices)
+ *     track block:      [len:u32]["Name\r1.4.x" or "Name\r1.4.x\rBank: B Program: P"][section id:4][0x20F bytes][count:u32][count x 24-byte events]
+ *     instrument block: [len:u32]["Name\r1.4.x"][0x93 bytes][embedded samples] (skipped here; the app plays its own voices)
  *   event = six u32: [2 = note on | 1 = note off][event id][note][velocity][tick][length]
  * 500 ticks = one quarter note. Time signature is assumed 4/4 (not found in the file yet); reported to the user.
  */
 object MusicStudioStyle {
     const val PPQ = 500
-    private const val REC = 0x8c
+    private const val REC_1_4_6 = 0x8c
+    private const val REC_1_4_9 = 0x94
     private const val MAX_BARS = 32
 
     private fun u16(d: ByteArray, o: Int) = (d[o].toInt() and 255) or ((d[o + 1].toInt() and 255) shl 8)
     private fun u32(d: ByteArray, o: Int): Long = u16(d, o).toLong() or (u16(d, o + 2).toLong() shl 16)
 
     private val MAGIC = "Music Studio Rhythm".toByteArray(Charsets.US_ASCII)
+    private val VERSION_MARKER = Regex("\\r1\\.4\\.\\d+(?:\\r|$)")
+
+    private fun hasKnownBlockVersion(value: String): Boolean = VERSION_MARKER.containsMatchIn(value)
+
+    private fun headerVersion(value: String): String? =
+        Regex("^Music Studio Rhythm\\r(1\\.4\\.\\d+)$").matchEntire(value)?.groupValues?.get(1)
+
+    private fun recordSize(version: String): Int = when (version) {
+        "1.4.6" -> REC_1_4_6
+        "1.4.9" -> REC_1_4_9
+        else -> throw FormatException("Unsupported Music Studio Rhythm version $version")
+    }
+
+    private fun readHeaderVersion(d: ByteArray): String {
+        var textEnd = MAGIC.size
+        while (textEnd < d.size && textEnd < 64 && d[textEnd] != 0.toByte()) textEnd++
+        val header = String(d, 0, textEnd, Charsets.US_ASCII)
+        return headerVersion(header) ?: throw FormatException("Unsupported Music Studio Rhythm header version")
+    }
 
     fun isStyle(b: ByteArray): Boolean {
         if (b.size < 0x60) return false
@@ -30,19 +50,27 @@ object MusicStudioStyle {
         return true
     }
 
-    private fun readStr(d: ByteArray, p: Int): String? {
-        if (p < 0 || p + 4 > d.size) return null
-        val n = u32(d, p)
-        if (n < 6 || n > 120 || p + 4 + n > d.size) return null
-        val len = n.toInt()
+    private fun textAt(d: ByteArray, start: Int, length: Int): String? {
+        if (length < 6 || length > 120 || start < 0 || start + length > d.size) return null
+        val len = length
         var cr = false
         for (i in 0 until len) {
-            val c = d[p + 4 + i].toInt() and 255
+            val c = d[start + i].toInt() and 255
             if (c == 13) cr = true
             if ((c < 32 && c != 13) || c > 126) return null
         }
-        val s = String(d, p + 4, len, Charsets.US_ASCII)
-        return if (cr && s.contains("\r1.4.6")) s else null
+        val s = String(d, start, len, Charsets.US_ASCII)
+        return if (cr && hasKnownBlockVersion(s)) s else null
+    }
+
+    private fun readStr(d: ByteArray, p: Int): String? {
+        if (p < 0 || p + 4 > d.size) return null
+        val outerLength = u32(d, p).toInt()
+        textAt(d, p + 4, outerLength)?.let { return it }
+        if (outerLength < 10 || p + 8 > d.size) return null
+        val innerLength = u32(d, p + 4).toInt()
+        if (innerLength + 4 > outerLength) return null
+        return textAt(d, p + 8, innerLength)
     }
 
     /** end offset of an embedded sample record chain starting at the first record's note byte, or -1. */
@@ -122,21 +150,27 @@ object MusicStudioStyle {
     fun parse(d: ByteArray): StyData {
         if (!isStyle(d)) throw FormatException("Not a Music Studio Rhythm style file")
         val warnings = ArrayList<String>()
+        val recSize = recordSize(readHeaderVersion(d))
         val n = u32(d, 0x20).toInt()
-        if (n < 2 || n > 64 || 0x24 + n * REC + 8 > d.size) throw FormatException("Style header is damaged")
-        val title = String(d, 0x24 + 9, 32, Charsets.US_ASCII).substringBefore('\u0000').trim()
-        val secs = ArrayList<Sec>()
-        for (i in 1 until n) {
-            val o = 0x24 + i * REC
-            val nm = String(d, o + 9, 32, Charsets.US_ASCII).substringBefore('\u0000').trim()
-            secs.add(Sec(idHex(d, o), nm, u16(d, o + 0x30), u16(d, o + 0x3e)))
+        if (n < 2 || n > 64 || 0x24 + n * recSize + 4 > d.size) throw FormatException("Style header is damaged")
+        val records = (0 until n).map { index ->
+            val offset = 0x24 + index * recSize
+            Sec(
+                idHex(d, offset),
+                String(d, offset + 9, 32, Charsets.US_ASCII).substringBefore('\u0000').trim(),
+                u16(d, offset + 0x30),
+                u16(d, offset + 0x3e)
+            )
         }
+        val title = records.firstOrNull { yamahaName(it.name) == null }?.name.orEmpty()
+        val secs = ArrayList<Sec>()
+        secs.addAll(records.filter { yamahaName(it.name) != null })
 
         // ---- walk the blocks (unknown stretches, e.g. instrument-setting records, are skipped by searching for the next valid block) ----
         val known = HashSet<String>(); for (sc in secs) known.add(sc.id)
         val blocks = ArrayList<Blk>()
         var skippedInstruments = 0
-        var p = 0x24 + n * REC + 4
+        var p = 0x24 + n * recSize + 4
         while (p + 8 < d.size) {
             val s = readStr(d, p)
             var next = -1
@@ -249,19 +283,28 @@ object MusicStudioStyle {
 
     private fun readStrW(w: Win, p: Long): String? {
         if (p < 0L || p + 4 > w.length) return null
-        val n = w.u32(p)
-        if (n < 6L || n > 120L || p + 4 + n > w.length) return null
-        val len = n.toInt()
+        val outerLength = w.u32(p)
+        if (outerLength in 6L..120L) {
+            textAt(w, p + 4, outerLength.toInt())?.let { return it }
+        }
+        if (outerLength < 10L || p + 8 > w.length) return null
+        val innerLength = w.u32(p + 4)
+        if (innerLength !in 6L..120L || innerLength + 4L > outerLength) return null
+        return textAt(w, p + 8, innerLength.toInt())
+    }
+
+    private fun textAt(w: Win, start: Long, length: Int): String? {
+        if (length !in 6..120 || start < 0L || start + length > w.length) return null
         var cr = false
-        val sb = StringBuilder()
-        for (i in 0 until len) {
-            val c = w.b(p + 4 + i)
+        val sb = StringBuilder(length)
+        for (i in 0 until length) {
+            val c = w.b(start + i)
             if (c == 13) cr = true
             if ((c < 32 && c != 13) || c > 126) return null
             sb.append(c.toChar())
         }
-        val s = sb.toString()
-        return if (cr && s.contains("\r1.4.6")) s else null
+        val value = sb.toString()
+        return if (cr && hasKnownBlockVersion(value)) value else null
     }
 
     private fun recordEndW(w: Win, p: Long): Long {
@@ -309,13 +352,16 @@ object MusicStudioStyle {
             val len = w.length
             if (len < 0x60L) throw FormatException("Not a Music Studio Rhythm style file")
             for (i in MAGIC.indices) if (w.b(i.toLong()) != (MAGIC[i].toInt() and 255)) throw FormatException("Not a Music Studio Rhythm style file")
+            val versionBytes = w.bytes(0L, minOf(len, 64L))
+            val version = readHeaderVersion(versionBytes)
+            val recSize = recordSize(version)
             val n = w.u32(0x20L)
-            if (n < 2L || n > 64L || 0x24L + n * REC + 8 > len) throw FormatException("Style header is damaged")
-            val headEnd = 0x24L + n * REC + 4
+            if (n < 2L || n > 64L || 0x24L + n * recSize + 8 > len) throw FormatException("Style header is damaged")
+            val headEnd = 0x24L + n * recSize + 4
             val out = java.io.ByteArrayOutputStream()
             out.write(w.bytes(0L, headEnd))
             val known = HashSet<String>()
-            for (i in 1 until n.toInt()) known.add(idHexW(w, 0x24L + i.toLong() * REC))
+            for (i in 0 until n.toInt()) known.add(idHexW(w, 0x24L + i.toLong() * recSize))
             var p = headEnd
             while (p + 8 < len) {
                 var next = -1L

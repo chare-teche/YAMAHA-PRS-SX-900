@@ -23,6 +23,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+      - name: Verify protected panel artwork
+        run: python3 tools/verify_panel_hash.py
+      - name: Verify panel hit-area map
+        run: python3 tools/verify_panel_map.py
       - name: Unit tests (STY parser, MIDI reader, drum map, offline audio render)
         run: gradle testDebugUnitTest --no-daemon --stacktrace
       - name: Show failed tests (also written to the run Summary page)

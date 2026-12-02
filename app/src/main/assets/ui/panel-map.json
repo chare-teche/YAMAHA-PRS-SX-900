@@ -1,0 +1,1256 @@
+{
+  "naturalWidth": 1780,
+  "naturalHeight": 421,
+  "coordinateUnit": "percent",
+  "reference": "docs/reference/full-interface-and-buttons.png",
+  "controls": [
+    {
+      "id": "rewind",
+      "number": 1,
+      "label": "REWIND",
+      "action": "previous_style",
+      "anchor": [
+        466,
+        78
+      ],
+      "boundsPercent": [
+        26.179775,
+        18.527316,
+        2.808989,
+        6.175772
+      ]
+    },
+    {
+      "id": "forward",
+      "number": 2,
+      "label": "FORWARD",
+      "action": "next_style",
+      "anchor": [
+        520,
+        78
+      ],
+      "boundsPercent": [
+        29.213483,
+        18.527316,
+        2.808989,
+        6.175772
+      ]
+    },
+    {
+      "id": "prev_main",
+      "number": 3,
+      "label": "PREV",
+      "action": "main_a",
+      "anchor": [
+        574,
+        78
+      ],
+      "boundsPercent": [
+        32.247191,
+        18.527316,
+        2.808989,
+        6.175772
+      ]
+    },
+    {
+      "id": "play_stop",
+      "number": 4,
+      "label": "PLAY / STOP",
+      "action": "start_stop",
+      "anchor": [
+        630,
+        78
+      ],
+      "boundsPercent": [
+        35.393258,
+        18.527316,
+        2.808989,
+        6.175772
+      ]
+    },
+    {
+      "id": "select",
+      "number": 5,
+      "label": "SELECT",
+      "action": "open_style_browser",
+      "anchor": [
+        685,
+        78
+      ],
+      "boundsPercent": [
+        38.483146,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "ch_me",
+      "number": 6,
+      "label": "CH-ME",
+      "action": "toggle_chord_mute",
+      "anchor": [
+        464,
+        125
+      ],
+      "boundsPercent": [
+        26.067416,
+        29.691211,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "ch_mu",
+      "number": 7,
+      "label": "CH-MU",
+      "action": "toggle_bass_mute",
+      "anchor": [
+        518,
+        125
+      ],
+      "boundsPercent": [
+        29.101124,
+        29.691211,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "dr_mu",
+      "number": 8,
+      "label": "DR-MU",
+      "action": "toggle_drum_mute",
+      "anchor": [
+        574,
+        125
+      ],
+      "boundsPercent": [
+        32.247191,
+        29.691211,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "ch_sl",
+      "number": 9,
+      "label": "CH-SL",
+      "action": "toggle_pad_mute",
+      "anchor": [
+        629,
+        125
+      ],
+      "boundsPercent": [
+        35.337079,
+        29.691211,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "ch_su",
+      "number": 10,
+      "label": "CH-SU",
+      "action": "open_slider_page",
+      "anchor": [
+        685,
+        125
+      ],
+      "boundsPercent": [
+        38.483146,
+        29.691211,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "tempo",
+      "number": 11,
+      "label": "TEMPO",
+      "action": "tap_tempo",
+      "anchor": [
+        464,
+        175
+      ],
+      "boundsPercent": [
+        26.067416,
+        41.567696,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "octave",
+      "number": 12,
+      "label": "OCTAVE",
+      "action": "cycle_selected_octave",
+      "anchor": [
+        518,
+        175
+      ],
+      "boundsPercent": [
+        29.101124,
+        41.567696,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "transpose",
+      "number": 13,
+      "label": "TRAN",
+      "action": "transpose_plus_one_wrap",
+      "anchor": [
+        574,
+        175
+      ],
+      "boundsPercent": [
+        32.247191,
+        41.567696,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "tempo_minus",
+      "number": 14,
+      "label": "-",
+      "action": "tempo_minus_one",
+      "anchor": [
+        629,
+        175
+      ],
+      "boundsPercent": [
+        35.337079,
+        41.567696,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "tempo_plus",
+      "number": 15,
+      "label": "+",
+      "action": "tempo_plus_one",
+      "anchor": [
+        685,
+        175
+      ],
+      "boundsPercent": [
+        38.483146,
+        41.567696,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "auto_fill",
+      "number": 16,
+      "label": "AUTO FILL",
+      "action": "toggle_auto_fill",
+      "anchor": [
+        630,
+        227
+      ],
+      "boundsPercent": [
+        35.393258,
+        53.91924,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "reset_tempo",
+      "number": 17,
+      "label": "RESET TE",
+      "action": "reset_tempo",
+      "anchor": [
+        685,
+        227
+      ],
+      "boundsPercent": [
+        38.483146,
+        53.91924,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "master",
+      "number": 18,
+      "label": "MASTER",
+      "action": "adjust_master_volume",
+      "anchor": [
+        383,
+        172
+      ],
+      "boundsPercent": [
+        21.516854,
+        40.855107,
+        4.494382,
+        19.002375
+      ]
+    },
+    {
+      "id": "balance",
+      "number": 19,
+      "label": "BALANCE",
+      "action": "adjust_style_volume",
+      "anchor": [
+        384,
+        269
+      ],
+      "boundsPercent": [
+        21.573034,
+        63.895487,
+        2.58427,
+        10.926366
+      ]
+    },
+    {
+      "id": "chord_drum",
+      "number": 20,
+      "label": "CHORD DRUM",
+      "action": "cycle_user_chord_mode",
+      "anchor": [
+        483,
+        269
+      ],
+      "boundsPercent": [
+        27.134831,
+        63.895487,
+        2.58427,
+        10.926366
+      ]
+    },
+    {
+      "id": "fade",
+      "number": 21,
+      "label": "FADE",
+      "action": "toggle_fade",
+      "anchor": [
+        575,
+        275
+      ],
+      "boundsPercent": [
+        32.303371,
+        65.320665,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "sync_start",
+      "number": 22,
+      "label": "SYN START",
+      "action": "toggle_sync_start",
+      "anchor": [
+        630,
+        275
+      ],
+      "boundsPercent": [
+        35.393258,
+        65.320665,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "sync_stop",
+      "number": 23,
+      "label": "SYN STOP",
+      "action": "toggle_sync_stop",
+      "anchor": [
+        685,
+        275
+      ],
+      "boundsPercent": [
+        38.483146,
+        65.320665,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "menu",
+      "number": 24,
+      "label": "MENU",
+      "action": "open_settings",
+      "anchor": [
+        1106,
+        78
+      ],
+      "boundsPercent": [
+        62.134831,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "exit",
+      "number": 25,
+      "label": "EXIT",
+      "action": "close_lcd_page",
+      "anchor": [
+        1161,
+        78
+      ],
+      "boundsPercent": [
+        65.224719,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "record",
+      "number": 26,
+      "label": "RECORD",
+      "action": "arm_registration_store",
+      "anchor": [
+        1235,
+        78
+      ],
+      "boundsPercent": [
+        69.382022,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "setting",
+      "number": 27,
+      "label": "SETTING",
+      "action": "open_settings",
+      "anchor": [
+        1289,
+        78
+      ],
+      "boundsPercent": [
+        72.41573,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "my_set",
+      "number": 28,
+      "label": "MY SET",
+      "action": "open_user_library",
+      "anchor": [
+        1343,
+        78
+      ],
+      "boundsPercent": [
+        75.449438,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "fx_set",
+      "number": 29,
+      "label": "FX / SET",
+      "action": "cycle_reverb",
+      "anchor": [
+        1397,
+        78
+      ],
+      "boundsPercent": [
+        78.483146,
+        18.527316,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "mode",
+      "number": 30,
+      "label": "MODE",
+      "action": "cycle_master_tone",
+      "anchor": [
+        1236,
+        124
+      ],
+      "boundsPercent": [
+        69.438202,
+        29.453682,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "set",
+      "number": 31,
+      "label": "SET",
+      "action": "open_slider_page",
+      "anchor": [
+        1289,
+        124
+      ],
+      "boundsPercent": [
+        72.41573,
+        29.453682,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "midi",
+      "number": 32,
+      "label": "MIDI",
+      "action": "open_registration_page",
+      "anchor": [
+        1343,
+        124
+      ],
+      "boundsPercent": [
+        75.449438,
+        29.453682,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "metro",
+      "number": 33,
+      "label": "METRO",
+      "action": "open_multi_pad_page",
+      "anchor": [
+        1397,
+        124
+      ],
+      "boundsPercent": [
+        78.483146,
+        29.453682,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "pedal",
+      "number": 34,
+      "label": "PEDAL",
+      "action": "toggle_sustain",
+      "anchor": [
+        1343,
+        168
+      ],
+      "boundsPercent": [
+        75.449438,
+        39.904988,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "split_point",
+      "number": 35,
+      "label": "SPLIT",
+      "action": "set_split_point",
+      "anchor": [
+        1397,
+        168
+      ],
+      "boundsPercent": [
+        78.483146,
+        39.904988,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "upper",
+      "number": 36,
+      "label": "UPPER",
+      "action": "toggle_upper_voice",
+      "anchor": [
+        1236,
+        212
+      ],
+      "boundsPercent": [
+        69.438202,
+        50.356295,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "mix_1",
+      "number": 37,
+      "label": "MIX 1",
+      "action": "toggle_mix_1_voice",
+      "anchor": [
+        1290,
+        212
+      ],
+      "boundsPercent": [
+        72.47191,
+        50.356295,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "mix_2",
+      "number": 38,
+      "label": "MIX 2",
+      "action": "toggle_mix_2_voice",
+      "anchor": [
+        1343,
+        212
+      ],
+      "boundsPercent": [
+        75.449438,
+        50.356295,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "split_voice",
+      "number": 39,
+      "label": "SPLIT VOICE",
+      "action": "toggle_split_voice",
+      "anchor": [
+        1397,
+        212
+      ],
+      "boundsPercent": [
+        78.483146,
+        50.356295,
+        2.58427,
+        6.175772
+      ]
+    },
+    {
+      "id": "big_dial",
+      "number": 40,
+      "label": "BIG DIAL",
+      "action": "adjust_tempo",
+      "anchor": [
+        1131,
+        151
+      ],
+      "boundsPercent": [
+        63.539326,
+        35.866983,
+        5.05618,
+        21.377672
+      ]
+    },
+    {
+      "id": "tempo_down",
+      "number": 41,
+      "label": "<",
+      "action": "tempo_minus_one",
+      "anchor": [
+        1099,
+        225
+      ],
+      "boundsPercent": [
+        61.741573,
+        53.444181,
+        1.685393,
+        6.175772
+      ]
+    },
+    {
+      "id": "tempo_up",
+      "number": 42,
+      "label": ">",
+      "action": "tempo_plus_one",
+      "anchor": [
+        1158,
+        225
+      ],
+      "boundsPercent": [
+        65.05618,
+        53.444181,
+        1.685393,
+        6.175772
+      ]
+    },
+    {
+      "id": "q_t",
+      "number": 43,
+      "label": "Q.T.",
+      "action": "toggle_accompaniment",
+      "anchor": [
+        1102,
+        274
+      ],
+      "boundsPercent": [
+        61.910112,
+        65.083135,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "stks",
+      "number": 44,
+      "label": "STKS",
+      "action": "cycle_skin",
+      "anchor": [
+        1158,
+        274
+      ],
+      "boundsPercent": [
+        65.05618,
+        65.083135,
+        1.910112,
+        8.07601
+      ]
+    },
+    {
+      "id": "keyboard_set_1",
+      "number": 45,
+      "label": "KEYBOARD SET 1",
+      "action": "apply_one_touch_setting_1",
+      "anchor": [
+        779,
+        275
+      ],
+      "boundsPercent": [
+        43.764045,
+        65.320665,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "keyboard_set_2",
+      "number": 46,
+      "label": "KEYBOARD SET 2",
+      "action": "apply_one_touch_setting_2",
+      "anchor": [
+        836,
+        275
+      ],
+      "boundsPercent": [
+        46.966292,
+        65.320665,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "keyboard_set_3",
+      "number": 47,
+      "label": "KEYBOARD SET 3",
+      "action": "apply_one_touch_setting_3",
+      "anchor": [
+        894,
+        275
+      ],
+      "boundsPercent": [
+        50.224719,
+        65.320665,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "keyboard_set_4",
+      "number": 48,
+      "label": "KEYBOARD SET 4",
+      "action": "apply_one_touch_setting_4",
+      "anchor": [
+        951,
+        275
+      ],
+      "boundsPercent": [
+        53.426966,
+        65.320665,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "keyboard_set_5",
+      "number": 46,
+      "label": "KEYBOARD SET 5",
+      "action": "open_voice_browser",
+      "anchor": [
+        1008,
+        275
+      ],
+      "boundsPercent": [
+        56.629213,
+        65.320665,
+        2.47191,
+        6.175772
+      ]
+    },
+    {
+      "id": "intro_1",
+      "number": 47,
+      "label": "INTRO 1",
+      "action": "press_intro_1",
+      "anchor": [
+        245,
+        366
+      ],
+      "boundsPercent": [
+        13.764045,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "intro_2",
+      "number": 47,
+      "label": "INTRO 2",
+      "action": "press_intro_2",
+      "anchor": [
+        294,
+        366
+      ],
+      "boundsPercent": [
+        16.516854,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "intro_3",
+      "number": 47,
+      "label": "INTRO 3",
+      "action": "press_intro_3",
+      "anchor": [
+        343,
+        366
+      ],
+      "boundsPercent": [
+        19.269663,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "var_a",
+      "number": 48,
+      "label": "VARIATION A",
+      "action": "press_main_a",
+      "anchor": [
+        398,
+        366
+      ],
+      "boundsPercent": [
+        22.359551,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "var_b",
+      "number": 48,
+      "label": "VARIATION B",
+      "action": "press_main_b",
+      "anchor": [
+        446,
+        366
+      ],
+      "boundsPercent": [
+        25.05618,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "var_c",
+      "number": 48,
+      "label": "VARIATION C",
+      "action": "press_main_c",
+      "anchor": [
+        494,
+        366
+      ],
+      "boundsPercent": [
+        27.752809,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "var_d",
+      "number": 48,
+      "label": "VARIATION D",
+      "action": "press_main_d",
+      "anchor": [
+        543,
+        366
+      ],
+      "boundsPercent": [
+        30.505618,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "break",
+      "number": 49,
+      "label": "BREAK",
+      "action": "press_break",
+      "anchor": [
+        597,
+        366
+      ],
+      "boundsPercent": [
+        33.539326,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "start",
+      "number": 50,
+      "label": "START / STOP",
+      "action": "start_stop",
+      "anchor": [
+        657,
+        366
+      ],
+      "boundsPercent": [
+        36.910112,
+        86.935867,
+        2.921348,
+        13.301663
+      ]
+    },
+    {
+      "id": "fill_1",
+      "number": 51,
+      "label": "FILL 1",
+      "action": "press_fill_a",
+      "anchor": [
+        717,
+        366
+      ],
+      "boundsPercent": [
+        40.280899,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "fill_2",
+      "number": 51,
+      "label": "FILL 2",
+      "action": "press_fill_b",
+      "anchor": [
+        764,
+        366
+      ],
+      "boundsPercent": [
+        42.921348,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "fill_3",
+      "number": 51,
+      "label": "FILL 3",
+      "action": "press_fill_c",
+      "anchor": [
+        812,
+        366
+      ],
+      "boundsPercent": [
+        45.617978,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "fill_4",
+      "number": 51,
+      "label": "FILL 4",
+      "action": "press_fill_d",
+      "anchor": [
+        860,
+        366
+      ],
+      "boundsPercent": [
+        48.314607,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "ending_1",
+      "number": 52,
+      "label": "ENDING 1",
+      "action": "press_ending_1",
+      "anchor": [
+        913,
+        366
+      ],
+      "boundsPercent": [
+        51.292135,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "ending_2",
+      "number": 52,
+      "label": "ENDING 2",
+      "action": "press_ending_2",
+      "anchor": [
+        962,
+        366
+      ],
+      "boundsPercent": [
+        54.044944,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "ending_3",
+      "number": 52,
+      "label": "ENDING 3",
+      "action": "press_ending_3",
+      "anchor": [
+        1011,
+        366
+      ],
+      "boundsPercent": [
+        56.797753,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_1",
+      "number": 53,
+      "label": "REGISTRATION 1",
+      "action": "recall_or_store_registration_1",
+      "anchor": [
+        1079,
+        366
+      ],
+      "boundsPercent": [
+        60.617978,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_2",
+      "number": 53,
+      "label": "REGISTRATION 2",
+      "action": "recall_or_store_registration_2",
+      "anchor": [
+        1127,
+        366
+      ],
+      "boundsPercent": [
+        63.314607,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_3",
+      "number": 53,
+      "label": "REGISTRATION 3",
+      "action": "recall_or_store_registration_3",
+      "anchor": [
+        1177,
+        366
+      ],
+      "boundsPercent": [
+        66.123596,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_4",
+      "number": 53,
+      "label": "REGISTRATION 4",
+      "action": "recall_or_store_registration_4",
+      "anchor": [
+        1230,
+        366
+      ],
+      "boundsPercent": [
+        69.101124,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_5",
+      "number": 53,
+      "label": "REGISTRATION 5",
+      "action": "recall_or_store_registration_5",
+      "anchor": [
+        1279,
+        366
+      ],
+      "boundsPercent": [
+        71.853933,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_6",
+      "number": 53,
+      "label": "REGISTRATION 6",
+      "action": "recall_or_store_registration_6",
+      "anchor": [
+        1329,
+        366
+      ],
+      "boundsPercent": [
+        74.662921,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_7",
+      "number": 53,
+      "label": "REGISTRATION 7",
+      "action": "recall_or_store_registration_7",
+      "anchor": [
+        1382,
+        366
+      ],
+      "boundsPercent": [
+        77.640449,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "reg_8",
+      "number": 53,
+      "label": "REGISTRATION 8",
+      "action": "recall_or_store_registration_8",
+      "anchor": [
+        1430,
+        366
+      ],
+      "boundsPercent": [
+        80.337079,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "pad_1",
+      "number": 54,
+      "label": "PAD 1",
+      "action": "play_pad_note_82",
+      "anchor": [
+        1497,
+        366
+      ],
+      "boundsPercent": [
+        84.101124,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "pad_2",
+      "number": 54,
+      "label": "PAD 2",
+      "action": "play_pad_note_36",
+      "anchor": [
+        1545,
+        366
+      ],
+      "boundsPercent": [
+        86.797753,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "pad_3",
+      "number": 54,
+      "label": "PAD 3",
+      "action": "play_pad_note_38",
+      "anchor": [
+        1593,
+        366
+      ],
+      "boundsPercent": [
+        89.494382,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "pad_4",
+      "number": 54,
+      "label": "PAD 4",
+      "action": "play_pad_note_54",
+      "anchor": [
+        1641,
+        366
+      ],
+      "boundsPercent": [
+        92.191011,
+        86.935867,
+        2.47191,
+        13.301663
+      ]
+    },
+    {
+      "id": "lcd_screen",
+      "number": 55,
+      "label": "LCD",
+      "action": "interact_with_lcd_pages",
+      "anchor": [
+        896,
+        148
+      ],
+      "boundsPercent": [
+        50.337079,
+        35.154394,
+        17.977528,
+        42.992874
+      ]
+    }
+  ]
+}
