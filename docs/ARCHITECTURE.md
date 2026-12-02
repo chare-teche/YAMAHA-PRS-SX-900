@@ -32,7 +32,7 @@ Compose input calls `ArrangerViewModel`; the view model sends small `Cmd` messag
 
 ## Panel and references
 
-`app/src/main/res/drawable-nodpi/panel_ui.png` is the existing 1780 x 421 panel artwork. It is loaded as an Android drawable and must remain byte-identical. `ImageConsole.kt` places the LCD and control hit areas using coordinates in this natural image space, then scales them with the image. Existing hit areas already connect to arranger actions and expose active/pressed LED glows; these coordinates are the only repository-grounded source for existing control behavior.
+`app/src/main/res/drawable-nodpi/panel_ui.png` is the existing 1780 x 421 panel artwork. It is loaded as an Android drawable and must remain byte-identical. `app/src/main/assets/ui/panel-map.json` now describes 78 unique control areas across the 55 numbered reference groups, with center/size percentages and action names; `ImageConsole.kt` loads those bounds and retains the existing action handlers through stable legacy anchors. Long-pressing the Yamaha logo opens calibration mode; drag a box to move it, drag its lower-right handle to resize, and tap the toolbar to copy the JSON. Lit buttons pulse, and button presses use an 8 ms haptic tick when supported.
 
 References A (LCD pages), B (numbered 55-button map/control strip/keyboard), and the LED lighting preview are copied unchanged under `docs/reference/`; D (the old-app screenshot) was not supplied. Existing hit areas are in `ImageConsole.kt`; Phase 1 moves their geometry into a map derived from B and fitted to the existing C artwork dimensions. B includes the replacement keyboard layout, so D is not needed to infer it. The exact panel SHA-256 is pinned by `tools/verify_panel_hash.py` and checked by CI.
 

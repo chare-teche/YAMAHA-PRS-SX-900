@@ -1,8 +1,19 @@
 package com.example.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -29,11 +40,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.TransformOrigin
@@ -50,8 +65,8 @@ import com.example.viewmodel.Screen
 import com.example.viewmodel.UiState
 import kotlin.math.abs
 
-// The picture res/drawable-nodpi/panel_ui.png is 1780 x 421 pixels. All positions below are in those pixels
-// (centre x, centre y, width, height), so they scale to any screen automatically.
+// The picture res/drawable-nodpi/panel_ui.png is 1780 x 421 pixels. Legacy anchors link existing actions
+// to entries in assets/ui/panel-map.json; the JSON percentages define the actual hit-area bounds.
 private const val PW = 1780f
 private const val PH = 421f
 private const val LCD_VW = 270f   // virtual LCD size in dp, scaled down to the LCD of the picture
@@ -61,10 +76,12 @@ private const val LCD_VH = 152f
 @Composable
 fun ImageConsoleApp(vm: ArrangerViewModel) {
     val s by vm.ui.collectAsState()
+    val context = LocalContext.current
+    val panelMap = remember(context) { PanelMapState.load(context) }
     SideEffect { Pal.apply(s.skin) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
         val scale = (maxHeight.value / 360f).coerceIn(0.8f, 1.6f)
-        CompositionLocalProvider(LocalScale provides scale) {
+        CompositionLocalProvider(LocalScale provides scale, LocalPanelMap provides panelMap) {
             Column(Modifier.fillMaxSize()) {
                 PanelImage(vm, s, Modifier.fillMaxWidth().aspectRatio(PW / PH))
                 ScreenshotKeyboard(vm, s, Modifier.fillMaxWidth().weight(1f))
@@ -127,6 +144,7 @@ private fun ScreenshotKeyboard(vm: ArrangerViewModel, s: UiState, modifier: Modi
 
 @Composable
 private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+    val panelMap = LocalPanelMap.current
     BoxWithConstraints(modifier) {
         Image(
             painter = painterResource(R.drawable.panel_ui),
@@ -166,6 +184,15 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
                 }
             }
         }
+
+        Box(
+            Modifier
+                .offset(maxWidth * (840f / PW), maxHeight * (18f / PH))
+                .size(maxWidth * (100f / PW), maxHeight * (38f / PH))
+                .pointerInput(panelMap.isCalibrating) {
+                    detectTapGestures(onLongPress = { panelMap.toggleCalibration() })
+                }
+        )
 
         val sel = s.selectedPart
         val nStyles = com.example.audio.Styles.all.size
@@ -265,6 +292,14 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
         val px = listOf(1497f, 1545f, 1593f, 1641f)
         val pads = listOf(82, 36, 38, 54)
         for (i in 0..3) Spot(px[i], sy, 44f, 56f) { vm.padHit(pads[i]) }
+
+        if (panelMap.isCalibrating) {
+            PanelCalibrationArea(panelMap.area("lcd_screen"), panelMap)
+            PanelCalibrationToolbar(
+                panelMap,
+                Modifier.align(Alignment.TopEnd)
+            )
+        }
     }
 }
 
@@ -276,7 +311,7 @@ private fun BoxWithConstraintsScope.SecSpot(vm: ArrangerViewModel, s: UiState, s
     Spot(cx, cy, w, 56f, playing || target || armed, if (playing) Pal.orange else Color(0xFF3DA0FF)) { vm.pressSection(sec) }
 }
 
-/** An invisible touch area on top of a button of the picture. It glows while pressed, or when [lit] is true. */
+/** A map-backed touch area on top of a button of the picture. */
 @Composable
 private fun BoxWithConstraintsScope.Spot(
     cx: Float, cy: Float, w: Float, h: Float,
@@ -284,52 +319,107 @@ private fun BoxWithConstraintsScope.Spot(
     glow: Color = Color(0xFF3DA0FF),
     onTap: () -> Unit
 ) {
+    val panelMap = LocalPanelMap.current
+    val anchor = panelMap.areaAtAnchor(cx.toInt(), cy.toInt())
+    val area = panelMap.areas[anchor.id] ?: anchor
     val cb by rememberUpdatedState(onTap)
     var down by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val vibrator = remember(context) { context.getSystemService(Vibrator::class.java) }
+    val pulseAlpha = if (lit && !panelMap.isCalibrating) {
+        rememberInfiniteTransition(label = "led-${area.id}")
+            .animateFloat(
+                initialValue = 0.18f,
+                targetValue = 0.46f,
+                animationSpec = infiniteRepeatable(tween(720), RepeatMode.Reverse),
+                label = "led-alpha-${area.id}"
+            ).value
+    } else {
+        0f
+    }
     val shape = RoundedCornerShape(5.dp)
     val base = Modifier
-        .offset(maxWidth * ((cx - w / 2f) / PW), maxHeight * ((cy - h / 2f) / PH))
-        .size(maxWidth * (w / PW), maxHeight * (h / PH))
+        .offset(
+            maxWidth * ((area.centerXPercent - area.widthPercent / 2f) / 100f),
+            maxHeight * ((area.centerYPercent - area.heightPercent / 2f) / 100f)
+        )
+        .size(maxWidth * (area.widthPercent / 100f), maxHeight * (area.heightPercent / 100f))
     Box(
         base
+            .graphicsLayer { translationY = if (down) 2.dp.toPx() else 0f }
+            .shadow(if (down) 1.dp else if (lit) 2.dp else 0.dp, shape)
             .clip(shape)
-            .then(if (lit || down) Modifier.background(glow.copy(alpha = if (down) 0.45f else 0.30f)).border(1.dp, glow.copy(alpha = 0.9f), shape) else Modifier)
-            .pointerInput(Unit) {
+            .then(
+                if (lit || down) {
+                    Modifier
+                        .background(glow.copy(alpha = if (down) 0.55f else pulseAlpha))
+                        .border(1.dp, glow.copy(alpha = if (down) 1f else 0.9f), shape)
+                } else {
+                    Modifier
+                }
+            )
+            .then(if (panelMap.isCalibrating) Modifier else Modifier.pointerInput(area.id) {
                 detectTapGestures(
-                    onPress = { down = true; tryAwaitRelease(); down = false },
+                    onPress = {
+                        down = true
+                        if (vibrator?.hasVibrator() == true) {
+                            vibrator.vibrate(VibrationEffect.createOneShot(8L, VibrationEffect.DEFAULT_AMPLITUDE))
+                        }
+                        try {
+                            tryAwaitRelease()
+                        } finally {
+                            down = false
+                        }
+                    },
                     onTap = { cb() }
                 )
-            }
+            })
     )
+    if (panelMap.isCalibrating) PanelCalibrationArea(area, panelMap)
 }
 
 /** Round knob area: drag up = more, drag down = less (0..1). */
 @Composable
 private fun BoxWithConstraintsScope.KnobSpot(cx: Float, cy: Float, size: Float, value: Float, onChange: (Float) -> Unit) {
+    val panelMap = LocalPanelMap.current
+    val anchor = panelMap.areaAtAnchor(cx.toInt(), cy.toInt())
+    val area = panelMap.areas[anchor.id] ?: anchor
     val cur by rememberUpdatedState(value)
     val cb by rememberUpdatedState(onChange)
     Box(
         Modifier
-            .offset(maxWidth * ((cx - size / 2f) / PW), maxHeight * ((cy - size / 2f) / PH))
-            .size(maxWidth * (size / PW), maxHeight * (size / PH))
-            .pointerInput(Unit) {
+            .offset(
+                maxWidth * ((area.centerXPercent - area.widthPercent / 2f) / 100f),
+                maxHeight * ((area.centerYPercent - area.heightPercent / 2f) / 100f)
+            )
+            .size(maxWidth * (area.widthPercent / 100f), maxHeight * (area.heightPercent / 100f))
+            .pointerInput(area.id, panelMap.isCalibrating) {
+                if (panelMap.isCalibrating) return@pointerInput
                 detectDragGestures { change, drag ->
                     change.consume()
                     cb((cur - drag.y / 350f).coerceIn(0f, 1f))
                 }
             }
     )
+    if (panelMap.isCalibrating) PanelCalibrationArea(area, panelMap)
 }
 
 /** Big round dial: turn by dragging; every ~14 pixels changes the tempo by 1. */
 @Composable
 private fun BoxWithConstraintsScope.DialSpot(cx: Float, cy: Float, size: Float, onDelta: (Int) -> Unit) {
+    val panelMap = LocalPanelMap.current
+    val anchor = panelMap.areaAtAnchor(cx.toInt(), cy.toInt())
+    val area = panelMap.areas[anchor.id] ?: anchor
     val cb by rememberUpdatedState(onDelta)
     Box(
         Modifier
-            .offset(maxWidth * ((cx - size / 2f) / PW), maxHeight * ((cy - size / 2f) / PH))
-            .size(maxWidth * (size / PW), maxHeight * (size / PH))
-            .pointerInput(Unit) {
+            .offset(
+                maxWidth * ((area.centerXPercent - area.widthPercent / 2f) / 100f),
+                maxHeight * ((area.centerYPercent - area.heightPercent / 2f) / 100f)
+            )
+            .size(maxWidth * (area.widthPercent / 100f), maxHeight * (area.heightPercent / 100f))
+            .pointerInput(area.id, panelMap.isCalibrating) {
+                if (panelMap.isCalibrating) return@pointerInput
                 var acc = 0f
                 detectDragGestures(onDragStart = { acc = 0f }) { change, drag ->
                     change.consume()
@@ -340,4 +430,76 @@ private fun BoxWithConstraintsScope.DialSpot(cx: Float, cy: Float, size: Float, 
                 }
             }
     )
+    if (panelMap.isCalibrating) PanelCalibrationArea(area, panelMap)
+}
+
+@Composable
+private fun BoxWithConstraintsScope.PanelCalibrationArea(area: PanelHitArea, panelMap: PanelMapState) {
+    val current = panelMap.areas[area.id] ?: area
+    val panelWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
+    val panelHeightPx = with(LocalDensity.current) { maxHeight.toPx() }
+    Box(
+        Modifier
+            .offset(
+                maxWidth * ((current.centerXPercent - current.widthPercent / 2f) / 100f),
+                maxHeight * ((current.centerYPercent - current.heightPercent / 2f) / 100f)
+            )
+            .size(maxWidth * (current.widthPercent / 100f), maxHeight * (current.heightPercent / 100f))
+            .background(Color(0x2239B7FF), RoundedCornerShape(3.dp))
+            .border(1.dp, Color(0xFFFFC857), RoundedCornerShape(3.dp))
+            .pointerInput(current.id) {
+                var resize = false
+                detectDragGestures(
+                    onDragStart = { point ->
+                        val handle = 18.dp.toPx()
+                        resize = point.x >= size.width - handle && point.y >= size.height - handle
+                    }
+                ) { change, drag ->
+                    change.consume()
+                    panelMap.moveOrResize(
+                        current.id,
+                        drag.x / panelWidthPx * 100f,
+                        drag.y / panelHeightPx * 100f,
+                        resize
+                    )
+                }
+            }
+    ) {
+        Text(
+            "${current.number} ${current.id}",
+            color = Color.White,
+            fontSize = 5.sp,
+            maxLines = 1
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .size(8.dp)
+                .background(Color(0xFFFFC857), RoundedCornerShape(2.dp))
+        )
+    }
+}
+
+@Composable
+private fun BoxWithConstraintsScope.PanelCalibrationToolbar(panelMap: PanelMapState, modifier: Modifier) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    Box(
+        modifier
+            .padding(6.dp)
+            .background(Color(0xEE101620), RoundedCornerShape(6.dp))
+            .border(1.dp, Color(0xFFFFC857), RoundedCornerShape(6.dp))
+            .clickable {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("panel-map.json", panelMap.toJson()))
+                copied = true
+            }
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+    ) {
+        Text(
+            if (copied) "JSON COPIED - LONG-PRESS LOGO TO EXIT" else "CALIBRATION: DRAG BOX / CORNER - TAP TO EXPORT JSON",
+            color = Color.White,
+            fontSize = 8.sp
+        )
+    }
 }
