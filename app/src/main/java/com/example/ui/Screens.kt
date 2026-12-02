@@ -26,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
@@ -62,13 +61,13 @@ import com.example.viewmodel.UiState
 
 /** Pages that open INSIDE the fixed-size LCD. The LCD never grows: only its content changes. */
 @Composable
-fun LcdPages(vm: ArrangerViewModel, s: UiState, modifier: Modifier, direct: Boolean = false) {
+fun LcdPages(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
     val scr = s.screen ?: return
     Box(modifier.pointerInput(Unit) { detectTapGestures { } }) {
         when (scr) {
             Screen.STYLE -> StyleBrowser(vm, s, Modifier.fillMaxSize())
             Screen.VOICE -> VoiceBrowser(vm, s, Modifier.fillMaxSize())
-            Screen.SETTINGS -> MenuLcd(vm, s, Modifier.fillMaxSize(), direct)
+            Screen.SETTINGS -> MenuLcd(vm, s, Modifier.fillMaxSize())
             else -> {
                 val title = when (scr) {
                     Screen.MIXER -> "SLIDER"
@@ -108,12 +107,12 @@ private fun PageFrame(
                 .padding(start = 6.dp, end = 1.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FlagBadge(Modifier.size(width = 14.dp * LocalScale.current, height = 9.dp * LocalScale.current))
+            FlagBadge(Modifier.size(width = 14.dp, height = 9.dp))
             Text(
                 text = "  " + title, color = titleColor, fontSize = fsp(8f), fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
             )
-            PanelButton("EXIT", Modifier.width((40f * LocalScale.current).dp).fillMaxHeight(), fontSize = 6.5f) { onExit() }
+            PanelButton("EXIT", Modifier.width(48.dp).fillMaxHeight(), fontSize = 7f) { onExit() }
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(3.dp)) { content() }
     }
@@ -243,11 +242,18 @@ private fun VoiceBrowser(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
     val cur = s.parts[sel].voiceIdx
     val idxs = all.indices.filter { safeCat == 0 || all[it].category == cats[safeCat] }
     val items = idxs.map { i -> BrowserItem(all[i].name, all[i].category, cur == i) { vm.setPartVoice(sel, i) } }
+    Column(modifier) {
+    Row(Modifier.fillMaxWidth().height(14.dp)) {
+        for (i in 0..3) PanelButton(
+            s.parts[i].name, Modifier.weight(1f).fillMaxHeight(), sel == i, Pal.green, fontSize = 6.5f
+        ) { vm.selectPart(i) }
+    }
     BrowserLcd(
-        "VOICE " + s.parts[sel].name.replace("RIGHT ", "R") + (if (s.kitName.isNotEmpty()) "  kit: " + s.kitName else ""),
+        "VOICE " + s.parts[sel].name + (if (s.kitName.isNotEmpty()) "  kit: " + s.kitName else ""),
         cats, safeCat, { cat = it; page = 0 }, items, page, { page = it },
-        Pal.blue, Color(0xFF0E2447), { vm.openScreen(null) }, { vm.openScreen(Screen.SETTINGS) }, { vm.requestImportFiles() }, modifier
+        Pal.blue, Color(0xFF0E2447), { vm.openScreen(null) }, { vm.openScreen(Screen.SETTINGS) }, { vm.requestImportFiles() }, Modifier.weight(1f).fillMaxWidth()
     )
+    }
 }
 
 // ----------------------------------------------------------------------
@@ -256,12 +262,12 @@ private fun VoiceBrowser(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
 private class MenuEntry(val title: String, val sub: String, val color: Color, val active: Boolean, val action: () -> Unit)
 
 @Composable
-private fun MenuLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, direct: Boolean = false) {
-    var inSetting by remember(direct) { mutableStateOf(direct) }
+private fun MenuLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
+    var inSetting by remember { mutableStateOf(false) }
     var mpage by remember { mutableIntStateOf(0) }
     val pink = Color(0xFFD01457)
     if (inSetting) {
-        PageFrame("Setting", Color(0xFF1565C0), Color.White, { inSetting = false }, modifier) { SettingsPage(vm, s) }
+        PageFrame("Main Menu  |  Setting", pink, Color.White, { inSetting = false }, modifier) { SettingsPage(vm, s) }
         return
     }
     val blue = Color(0xFF1B3F7A)
@@ -331,8 +337,8 @@ private fun LabeledSlider(
     modifier: Modifier = Modifier,
     onChange: (Float) -> Unit
 ) {
-    Row(modifier.fillMaxWidth().height(44.dp * LocalScale.current), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Pal.text, fontSize = fsp(10f), modifier = Modifier.width(104.dp * LocalScale.current))
+    Row(modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Pal.text, fontSize = fsp(10f), modifier = Modifier.width(104.dp))
         Slider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onChange,
@@ -346,7 +352,7 @@ private fun LabeledSlider(
             fontSize = fsp(10f),
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(52.dp * LocalScale.current)
+            modifier = Modifier.width(52.dp)
         )
     }
 }
@@ -372,18 +378,18 @@ private fun PageTabs(
     onPage: (Int) -> Unit
 ) {
     val pages = maxOf(3, (total + per - 1) / per)
-    Row(Modifier.fillMaxWidth().height(40.dp * LocalScale.current)) {
+    Row(Modifier.fillMaxWidth().height(40.dp)) {
         for (i in 0 until pages) {
             PanelButton(
                 text = "P" + (i + 1),
-                modifier = Modifier.width(56.dp * LocalScale.current).fillMaxHeight(),
+                modifier = Modifier.width(56.dp).fillMaxHeight(),
                 active = page == i,
                 activeColor = Pal.gold,
                 fontSize = 11f
             ) { onPage(i) }
         }
         if (onPlus != null) {
-            PanelButton("+", Modifier.width(56.dp * LocalScale.current).fillMaxHeight(), false, Pal.green, fontSize = 16f) { onPlus() }
+            PanelButton("+", Modifier.width(56.dp).fillMaxHeight(), false, Pal.green, fontSize = 16f) { onPlus() }
         }
     }
 }
@@ -416,11 +422,11 @@ private fun KeyLengthPreview(blackHeight: Float, blackWidth: Float, showLabels: 
                 fontSize = fsp(8.5f)
             )
         }
-        Spacer(Modifier.height(4.dp * LocalScale.current))
+        Spacer(Modifier.height(4.dp))
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(64.dp * LocalScale.current)
+                .height(64.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background(Color(0xFF05070C))
         ) {
@@ -476,82 +482,74 @@ private fun KeyLengthPreview(blackHeight: Float, blackWidth: Float, showLabels: 
 // ----------------------------------------------------------------------
 @Composable
 private fun MixerPage(vm: ArrangerViewModel, s: UiState) {
-    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(5.dp))
-                .background(Pal.panel)
-                .border(1.dp, Pal.edge, RoundedCornerShape(5.dp))
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            SectionTitle("STYLE TRACKS")
-            for (i in 0..7) {
-                Row(Modifier.fillMaxWidth().height(44.dp * LocalScale.current), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Track.NAMES[i], color = Pal.text, fontSize = fsp(10f), modifier = Modifier.width(76.dp * LocalScale.current))
-                    Slider(
-                        value = s.trackVol[i],
-                        onValueChange = { vm.setTrackVol(i, it) },
-                        modifier = Modifier.weight(1f),
-                        colors = sliderColors()
-                    )
-                    PanelButton(
-                        text = "MUTE",
-                        modifier = Modifier.width(56.dp * LocalScale.current).fillMaxHeight(0.8f),
-                        active = s.trackMute[i],
-                        activeColor = Pal.red,
-                        fontSize = 9f
-                    ) { vm.toggleTrackMute(i) }
-                }
-            }
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        for (i in 0..7) {
+            VFader(
+                Track.NAMES[i].take(5), s.trackVol[i], Color(0xFF4DB8FF), s.trackMute[i], true,
+                { vm.setTrackVol(i, it) }, { vm.toggleTrackMute(i) }, Modifier.weight(1f).fillMaxHeight()
+            )
         }
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(5.dp))
-                .background(Pal.panel)
-                .border(1.dp, Pal.edge, RoundedCornerShape(5.dp))
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .verticalScroll(rememberScrollState())
-        ) {
-            SectionTitle("KEYBOARD PARTS")
-            for (i in 0..3) {
-                val p = s.parts[i]
-                Row(Modifier.fillMaxWidth().height(44.dp * LocalScale.current), verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.name, color = Pal.text, fontSize = fsp(10f), modifier = Modifier.width(76.dp * LocalScale.current))
-                    Slider(
-                        value = p.volume,
-                        onValueChange = { vm.setPartVolume(i, it) },
-                        modifier = Modifier.weight(1f),
-                        colors = sliderColors()
-                    )
-                    PanelButton(
-                        text = if (p.enabled) "ON" else "OFF",
-                        modifier = Modifier.width(56.dp * LocalScale.current).fillMaxHeight(0.8f),
-                        active = p.enabled,
-                        activeColor = Pal.green,
-                        fontSize = 9f
-                    ) { vm.togglePart(i) }
-                }
-            }
-            SectionTitle("MASTER")
-            LabeledSlider("Master volume", s.masterVol, 0f..1f, (s.masterVol * 100).toInt().toString()) { vm.setMaster(it) }
-            LabeledSlider("Style volume", s.styleVol, 0f..1f, (s.styleVol * 100).toInt().toString()) { vm.setStyleVol(it) }
-            LabeledSlider("Reverb", s.reverb, 0f..0.6f, (s.reverb / 0.6f * 100).toInt().toString()) { vm.setReverb(it) }
+        Box(Modifier.width(1.dp).fillMaxHeight().background(Pal.edge))
+        for (i in 0..3) {
+            val p = s.parts[i]
+            VFader(
+                p.name, p.volume, Color(0xFFFFD060), !p.enabled, true,
+                { vm.setPartVolume(i, it) }, { vm.togglePart(i) }, Modifier.weight(1f).fillMaxHeight()
+            )
         }
+        Box(Modifier.width(1.dp).fillMaxHeight().background(Pal.edge))
+        VFader("MAST", s.masterVol, Color(0xFF36D982), false, false, { vm.setMaster(it) }, { }, Modifier.weight(1f).fillMaxHeight())
     }
 }
 
-// ----------------------------------------------------------------------
-//  MULTI PADS
-// ----------------------------------------------------------------------
-private val PADS = listOf(
-    "SHAKER" to 82, "KICK" to 36, "SNARE" to 38, "TAMBOURINE" to 54,
-    "CLAP" to 39, "TOM" to 45, "CONGA" to 62, "COWBELL" to 56
-)
+/** ORG / Yamaha style vertical fader: label, value, slot with ticks and level LEDs, metal cap, M button. */
+@Composable
+private fun VFader(
+    label: String, value: Float, color: Color, muted: Boolean, showMute: Boolean,
+    onChange: (Float) -> Unit, onMute: () -> Unit, modifier: Modifier
+) {
+    val cb by rememberUpdatedState(onChange)
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, color = Pal.text, fontSize = fsp(5.5f), fontWeight = FontWeight.Bold, maxLines = 1)
+        Text((value * 127).toInt().toString(), color = Pal.goldBright, fontSize = fsp(5.5f), maxLines = 1)
+        Canvas(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    detectTapGestures { o -> cb(1f - (o.y / size.height).coerceIn(0f, 1f)) }
+                }
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { o -> cb(1f - (o.y / size.height).coerceIn(0f, 1f)) },
+                        onDrag = { ch, _ -> ch.consume(); cb(1f - (ch.position.y / size.height).coerceIn(0f, 1f)) }
+                    )
+                }
+        ) {
+            val cx = size.width / 2f
+            val capH = 7.dp.toPx()
+            val top = capH / 2f
+            val trackH = size.height - capH
+            drawRoundRect(Color(0xFF02040A), Offset(cx - 2.dp.toPx(), top), Size(4.dp.toPx(), trackH), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+            for (t in 0..10) {
+                val y = top + trackH * t / 10f
+                drawLine(Color(0xFF6C7A93), Offset(cx - 7.dp.toPx(), y), Offset(cx - 4.dp.toPx(), y), 1f)
+                drawLine(Color(0xFF6C7A93), Offset(cx + 4.dp.toPx(), y), Offset(cx + 7.dp.toPx(), y), 1f)
+            }
+            val leds = 14
+            val lh = trackH / leds
+            val lit = (value * leds).toInt()
+            for (i in 0 until leds) {
+                val y = top + trackH - (i + 1) * lh
+                drawRect(if (i < lit) color else Color(0xFF10203A), Offset(cx + 8.dp.toPx(), y + 0.6f), Size(2.dp.toPx(), lh - 1.2f))
+            }
+            val cy = top + trackH * (1f - value)
+            drawRoundRect(Color(0xFF3A4254), Offset(cx - 8.dp.toPx(), cy - capH / 2f), Size(16.dp.toPx(), capH), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+            drawRect(Color(0xFFFFFFFF), Offset(cx - 7.dp.toPx(), cy - 0.5f), Size(14.dp.toPx(), 1.2f))
+        }
+        if (showMute) PanelButton("M", Modifier.fillMaxWidth().height(11.dp), muted, Pal.red, fontSize = 5.5f) { onMute() }
+    }
+}
 
 @Composable
 private fun PadsPage(vm: ArrangerViewModel) {
@@ -564,7 +562,7 @@ private fun PadsPage(vm: ArrangerViewModel) {
         items(PADS.size) { i ->
             PanelButton(
                 text = PADS[i].first,
-                modifier = Modifier.fillMaxWidth().height(60.dp * LocalScale.current),
+                modifier = Modifier.fillMaxWidth().height(60.dp),
                 active = false,
                 activeColor = Pal.blue,
                 fontSize = 12f
@@ -598,7 +596,7 @@ private fun RegistPage(vm: ArrangerViewModel, s: UiState) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .height(104.dp * LocalScale.current)
+                        .height(104.dp)
                         .background(Pal.panel, RoundedCornerShape(5.dp))
                         .border(1.dp, if (s.activeReg == i) Pal.blue else Pal.edge, RoundedCornerShape(5.dp))
                         .padding(6.dp)
@@ -610,7 +608,7 @@ private fun RegistPage(vm: ArrangerViewModel, s: UiState) {
                         fontSize = fsp(10f),
                         modifier = Modifier.weight(1f)
                     )
-                    Row(Modifier.fillMaxWidth().height(34.dp * LocalScale.current)) {
+                    Row(Modifier.fillMaxWidth().height(34.dp)) {
                         PanelButton("RECALL", Modifier.weight(1f).fillMaxHeight(), fontSize = 9f) { vm.recallReg(i) }
                         PanelButton("STORE", Modifier.weight(1f).fillMaxHeight(), false, Pal.gold, fontSize = 9f) { vm.storeReg(i) }
                     }
@@ -623,397 +621,259 @@ private fun RegistPage(vm: ArrangerViewModel, s: UiState) {
 // ----------------------------------------------------------------------
 //  SETTINGS (keyboard size, key length, black keys, arranger, audio)
 // ----------------------------------------------------------------------
-/** Thin touch slider that fits in a small row (the Material slider needs 48 dp of height). */
-@Composable
-private fun CompactSlider(
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    modifier: Modifier,
-    onChange: (Float) -> Unit
-) {
-    val cb by rememberUpdatedState(onChange)
-    val lo = range.start
-    val hi = range.endInclusive
-    val frac = if (hi > lo) ((value - lo) / (hi - lo)).coerceIn(0f, 1f) else 0f
-    val trackOff = Pal.edge
-    val trackOn = Pal.blue
-    val thumb = Pal.goldBright
-    Canvas(
-        modifier
-            .pointerInput(lo, hi) { detectTapGestures { o -> cb(lo + (o.x / size.width).coerceIn(0f, 1f) * (hi - lo)) } }
-            .pointerInput(lo, hi) {
-                detectDragGestures(
-                    onDrag = { change, _ ->
-                        change.consume()
-                        cb(lo + (change.position.x / size.width).coerceIn(0f, 1f) * (hi - lo))
-                    }
-                )
-            }
-    ) {
-        val th = size.height * 0.28f
-        val y = (size.height - th) / 2f
-        val r = androidx.compose.ui.geometry.CornerRadius(th / 2f, th / 2f)
-        drawRoundRect(trackOff, Offset(0f, y), Size(size.width, th), r)
-        drawRoundRect(trackOn, Offset(0f, y), Size(size.width * frac, th), r)
-        drawCircle(thumb, size.height * 0.36f, Offset(size.width * frac, size.height / 2f))
-    }
-}
-
-/** One compact line: short label | slider | value. */
-@Composable
-private fun MiniSlider(
-    label: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    valueText: String,
-    modifier: Modifier,
-    onChange: (Float) -> Unit
-) {
-    val u = LocalScale.current
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            label, color = Pal.text, fontSize = fsp(7f), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(62.dp * u)
-        )
-        CompactSlider(value, range, Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp * u), onChange)
-        Text(
-            valueText, color = Pal.goldBright, fontSize = fsp(7f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-            textAlign = TextAlign.End, modifier = Modifier.width(26.dp * u)
-        )
-    }
-}
-
-/** Setting page (plan 3/3): 7 tabs on the left, two columns of small settings on the right. */
 @Composable
 private fun SettingsPage(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    var tab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("KEYBOARD", "SOUND", "STYLE", "MIXER", "FILES", "DISPLAY", "SYSTEM")
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.width(52.dp * u).fillMaxHeight()) {
-            for (i in tabs.indices) {
-                PanelButton(
-                    text = tabs[i],
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(0.5.dp),
-                    active = tab == i,
-                    activeColor = Pal.blue,
-                    fontSize = 5.6f
-                ) {
-                    when (i) {
-                        3 -> vm.openScreen(Screen.MIXER)      // MIXER tab = the Slider page
-                        4 -> vm.openUserPage()                // FILES tab = the User library
-                        else -> tab = i
-                    }
-                }
-            }
-        }
-        Box(Modifier.weight(1f).fillMaxHeight().padding(start = 3.dp * u)) {
-            when (tab) {
-                0 -> KeyboardTab(vm, s)
-                1 -> SoundTab(vm, s)
-                2 -> StyleTab(vm, s)
-                5 -> DisplayTab(vm, s)
-                6 -> SystemTab(vm, s)
-            }
-        }
-    }
-}
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        KeyLengthPreview(
+            blackHeight = s.blackHeight,
+            blackWidth = s.blackWidth,
+            showLabels = s.showLabels
+        )
 
-private fun pct(v: Float) = (v * 100).toInt().toString() + "%"
-
-@Composable
-private fun KeyboardTab(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    val whites = vm.whiteCount(s.keyLayout)
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxHeight().padding(end = 4.dp * u)) {
-            Text("NUMBER OF KEYS", color = Pal.gold, fontSize = fsp(6f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                for (l in KeyLayout.entries) {
+        SectionTitle("KEYBOARD - NUMBER OF KEYS (tap a number, 7 - 32)")
+        for (r in 0..1) {
+            Row(Modifier.fillMaxWidth().height(22.dp)) {
+                for (c in 0..12) {
+                    val n = 7 + r * 13 + c
                     PanelButton(
-                        text = l.label.replace(" keys", ""),
-                        modifier = Modifier.weight(1f).fillMaxHeight().padding(1.dp),
-                        active = s.keyLayout == l,
+                        text = n.toString(),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        active = s.visibleWhites == n,
                         activeColor = Pal.gold,
                         fontSize = 7f
-                    ) { vm.setKeyLayout(l) }
+                    ) { vm.setVisibleWhites(n) }
                 }
             }
+        }
+        SectionTitle("KEYBOARD - START OCTAVE")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            for (o in 1..6) {
+                PanelButton(
+                    text = "C" + o,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.startIdx / 7 + 1 == o,
+                    activeColor = Pal.gold,
+                    fontSize = 8f
+                ) { vm.setStartOctave(o) }
+            }
+        }
+
+        SectionTitle("USER CHORD (left hand, below the split point)")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            val names = listOf("AUTO", "1 KEY", "2 KEYS", "3 KEYS")
+            for (i in 0..3) {
+                PanelButton(
+                    text = names[i],
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.chordKeys == i,
+                    activeColor = Pal.green,
+                    fontSize = 8f
+                ) { vm.setChordKeys(i) }
+            }
+        }
+        Text(
+            text = when (s.chordKeys) {
+                1 -> "1 KEY: the chord changes with every single key you touch."
+                2 -> "2 KEYS: the chord changes when 2 keys are touched."
+                3 -> "3 KEYS: the chord changes when 3 keys are touched."
+                else -> "AUTO: the app finds the chord from the keys you hold."
+            },
+            color = Pal.dim, fontSize = fsp(7f), modifier = Modifier.padding(vertical = 2.dp)
+        )
+
+        SectionTitle("KEYBOARD - KEY LENGTH & SIZE")
+        LabeledSlider(
+            label = "Keyboard height",
+            value = s.keyHeight,
+            range = 0.35f..0.75f,
+            valueText = (s.keyHeight * 100).toInt().toString() + "%"
+        ) { vm.setKeyHeight(it) }
+        LabeledSlider(
+            label = "Black key length",
+            value = s.blackHeight,
+            range = 0.40f..0.80f,
+            valueText = (s.blackHeight * 100).toInt().toString() + "%"
+        ) { vm.setBlackHeight(it) }
+        LabeledSlider(
+            label = "Black key width",
+            value = s.blackWidth,
+            range = 0.35f..0.85f,
+            valueText = (s.blackWidth * 100).toInt().toString() + "%"
+        ) { vm.setBlackWidth(it) }
+        LabeledSlider(
+            label = "Split point (SPLIT | UPPER + MIX)",
+            value = s.splitNote.toFloat(),
+            range = 40f..72f,
+            valueText = noteName(s.splitNote)
+        ) { vm.setSplit(it.toInt()) }
+
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
             PanelButton(
                 text = if (s.showLabels) "KEY LABELS: ON" else "KEY LABELS: OFF",
-                modifier = Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-                active = s.showLabels, activeColor = Pal.blue, fontSize = 6.2f
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                active = s.showLabels,
+                activeColor = Pal.blue,
+                fontSize = 10f
             ) { vm.setShowLabels(!s.showLabels) }
             PanelButton(
-                text = if (s.fixedVelocity) "VELOCITY: FIXED" else "VELOCITY: TOUCH",
-                modifier = Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-                active = !s.fixedVelocity, activeColor = Pal.blue, fontSize = 6.2f
+                text = if (s.fixedVelocity) "VELOCITY: FIXED" else "VELOCITY: TOUCH POSITION",
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                active = !s.fixedVelocity,
+                activeColor = Pal.blue,
+                fontSize = 10f
             ) { vm.setFixedVelocity(!s.fixedVelocity) }
-            Text(
-                "Lower on a key = louder. Drag the gold bar above the keys to scroll.",
-                color = Pal.dim, fontSize = fsp(5f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 1.dp * u)
-            )
         }
-        Column(Modifier.weight(1.5f).fillMaxHeight()) {
-            MiniSlider("Key height", s.keyHeight, 0.35f..0.75f, pct(s.keyHeight), Modifier.weight(1f)) { vm.setKeyHeight(it) }
-            MiniSlider("Black length", s.blackHeight, 0.40f..0.80f, pct(s.blackHeight), Modifier.weight(1f)) { vm.setBlackHeight(it) }
-            MiniSlider("Black width", s.blackWidth, 0.35f..0.85f, pct(s.blackWidth), Modifier.weight(1f)) { vm.setBlackWidth(it) }
-            MiniSlider("Keys shown", s.visibleWhites.toFloat(), 8f..whites.toFloat(), s.visibleWhites.toString(), Modifier.weight(1f)) { vm.setVisibleWhites(it.toInt()) }
-            MiniSlider("Split point", s.splitNote.toFloat(), 40f..72f, noteName(s.splitNote), Modifier.weight(1f)) { vm.setSplit(it.toInt()) }
-        }
-    }
-}
-
-@Composable
-private fun SoundTab(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    val toneNames = listOf("FLAT", "CLEAR", "WARM")
-    val tags = listOf("R1", "R2", "R3", "L")
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).fillMaxHeight().padding(end = 4.dp * u)) {
-            PanelButton(
-                "TONE: " + toneNames[s.tone.coerceIn(0, 2)], Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-                active = true, activeColor = Pal.blue, fontSize = 6.2f
-            ) { vm.setTone((s.tone + 1) % 3) }
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                PanelButton("-", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 8f) { vm.transpose(-1) }
-                PanelButton(
-                    "TRANSPOSE " + (if (s.transpose > 0) "+" else "") + s.transpose, Modifier.weight(3f).fillMaxHeight().padding(1.dp),
-                    active = s.transpose != 0, activeColor = Pal.gold, fontSize = 5.6f
-                ) { vm.transpose(-s.transpose) }
-                PanelButton("+", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 8f) { vm.transpose(1) }
-            }
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                for (i in 0..3) {
-                    val o = s.parts[i].octave
-                    PanelButton(
-                        tags[i] + " " + (if (o > 0) "+" else "") + o, Modifier.weight(1f).fillMaxHeight().padding(1.dp),
-                        active = o != 0, activeColor = Pal.gold, fontSize = 5.8f
-                    ) { vm.setPartOctave(i, if (o >= 2) -2 else o + 1) }
-                }
-            }
-            Text(
-                "Octave of each part: tap to change. Tap TRANSPOSE to reset it.",
-                color = Pal.dim, fontSize = fsp(5f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 1.dp * u)
-            )
-        }
-        Column(Modifier.weight(1.5f).fillMaxHeight()) {
-            MiniSlider("Master", s.masterVol, 0f..1f, pct(s.masterVol), Modifier.weight(1f)) { vm.setMaster(it) }
-            MiniSlider("Style vol", s.styleVol, 0f..1f, pct(s.styleVol), Modifier.weight(1f)) { vm.setStyleVol(it) }
-            MiniSlider("Reverb", s.reverb, 0f..0.6f, pct(s.reverb / 0.6f), Modifier.weight(1f)) { vm.setReverb(it) }
-            MiniSlider("R1 volume", s.parts[0].volume, 0f..1f, pct(s.parts[0].volume), Modifier.weight(1f)) { vm.setPartVolume(0, it) }
-            MiniSlider("R2 volume", s.parts[1].volume, 0f..1f, pct(s.parts[1].volume), Modifier.weight(1f)) { vm.setPartVolume(1, it) }
-        }
-    }
-}
-
-@Composable
-private fun StyleTab(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    val chordNames = listOf("AUTO", "1 KEY", "2 KEYS", "3 KEYS")
-    @Composable
-    fun Tog(text: String, on: Boolean, modifier: Modifier, click: () -> Unit) =
-        PanelButton(text, modifier.padding(1.dp), active = on, activeColor = Pal.blue, fontSize = 6f) { click() }
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1.3f).fillMaxHeight().padding(end = 4.dp * u)) {
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                Tog("ACMP: " + (if (s.acmp) "ON" else "OFF"), s.acmp, Modifier.weight(1f).fillMaxHeight()) { vm.toggleAcmp() }
-                Tog("AUTO FILL: " + (if (s.autoFill) "ON" else "OFF"), s.autoFill, Modifier.weight(1f).fillMaxHeight()) { vm.toggleAutoFill() }
-            }
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                Tog("SYNC START: " + (if (s.syncStart) "ON" else "OFF"), s.syncStart, Modifier.weight(1f).fillMaxHeight()) { vm.toggleSyncStart() }
-                Tog("SYNC STOP: " + (if (s.syncStop) "ON" else "OFF"), s.syncStop, Modifier.weight(1f).fillMaxHeight()) { vm.toggleSyncStop() }
-            }
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                Tog("FADE: " + (if (s.fadeActive) "ON" else "OFF"), s.fadeActive, Modifier.weight(1f).fillMaxHeight()) { vm.toggleFade() }
-                Tog("CHORD: " + chordNames[s.chordKeys.coerceIn(0, 3)], s.chordKeys != 0, Modifier.weight(1f).fillMaxHeight()) { vm.setChordKeys((s.chordKeys + 1) % 4) }
-            }
-        }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            MiniSlider("Tempo", s.tempo.toFloat(), 40f..240f, s.tempo.toString(), Modifier.weight(1f)) { vm.setTempo(it.toInt()) }
-            Text("ONE TOUCH SETTING", color = Pal.gold, fontSize = fsp(5.4f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                for (i in 0..3) {
-                    PanelButton(
-                        (i + 1).toString(), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
-                        active = s.activeOts == i, activeColor = Pal.gold, fontSize = 7f
-                    ) { vm.applyOts(i) }
-                }
-            }
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                PanelButton("TAP TEMPO", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 5.8f) { vm.tapTempo() }
-                PanelButton("RESET TEMPO", Modifier.weight(1f).fillMaxHeight().padding(1.dp), fontSize = 5.8f) { vm.resetTempo() }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DisplayTab(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    Column(Modifier.fillMaxSize()) {
-        Text("SKIN (panel colour)", color = Pal.gold, fontSize = fsp(6f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-        val n = Skins.ALL.size
-        val perRow = 4
-        val rows = (n + perRow - 1) / perRow
-        for (r in 0 until rows) {
-            Row(Modifier.fillMaxWidth().weight(1f)) {
-                for (c in 0 until perRow) {
-                    val i = r * perRow + c
-                    if (i < n) {
-                        PanelButton(
-                            "SKIN " + (i + 1), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
-                            active = s.skin == i, activeColor = Pal.gold, fontSize = 6f
-                        ) { vm.setSkin(i) }
-                    } else Spacer(Modifier.weight(1f))
-                }
-            }
-        }
-        PanelButton(
-            if (s.panelLock) "PANEL LOCK: ON" else "PANEL LOCK: OFF", Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-            active = s.panelLock, activeColor = Pal.orange, fontSize = 6.2f
-        ) { vm.toggleLock() }
-    }
-}
-
-@Composable
-private fun SystemTab(vm: ArrangerViewModel, s: UiState) {
-    val u = LocalScale.current
-    Column(Modifier.fillMaxSize()) {
-        Text("AUDIO BUFFER (smaller = less delay, bigger = safer)", color = Pal.gold, fontSize = fsp(5.8f), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Row(Modifier.fillMaxWidth().weight(1f)) {
-            for (b in listOf(128, 256, 512, 1024)) {
-                PanelButton(
-                    b.toString(), Modifier.weight(1f).fillMaxHeight().padding(1.dp),
-                    active = s.bufferFrames == b, activeColor = Pal.gold, fontSize = 6.5f
-                ) { vm.setBuffer(b) }
-            }
-        }
-        PanelButton(
-            if (s.metro) "METRONOME: ON" else "METRONOME: OFF", Modifier.fillMaxWidth().weight(1f).padding(1.dp),
-            active = s.metro, activeColor = Pal.green, fontSize = 6.2f
-        ) { vm.toggleMetro() }
         Text(
-            (if (s.audioOk) "Audio OK" else "Audio not running") + "   voices " + s.voices + "   dropouts " + s.underruns,
-            color = if (s.audioOk && s.underruns == 0) Pal.green else Pal.orange, fontSize = fsp(6f), fontWeight = FontWeight.Bold,
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp * u)
+            text = "Touch position: pressing lower on a key plays louder. Drag the gold bar above the keys to scroll along the keyboard.",
+            color = Pal.dim,
+            fontSize = fsp(8f),
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        SectionTitle("ARRANGER")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            PanelButton("ACCOMPANIMENT", Modifier.weight(1f).fillMaxHeight(), s.acmp, Pal.green, fontSize = 9f) { vm.toggleAcmp() }
+            PanelButton("AUTO FILL", Modifier.weight(1f).fillMaxHeight(), s.autoFill, Pal.green, fontSize = 9f) { vm.toggleAutoFill() }
+            PanelButton("SYNC START", Modifier.weight(1f).fillMaxHeight(), s.syncStart, Pal.blue, fontSize = 9f) { vm.toggleSyncStart() }
+            PanelButton("SYNC STOP", Modifier.weight(1f).fillMaxHeight(), s.syncStop, Pal.blue, fontSize = 9f) { vm.toggleSyncStop() }
+        }
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            PanelButton("FADE IN/OUT", Modifier.weight(1f).fillMaxHeight(), s.fadeActive, Pal.gold, fontSize = 9f) { vm.toggleFade() }
+            PanelButton("TAP TEMPO", Modifier.weight(1f).fillMaxHeight(), fontSize = 9f) { vm.tapTempo() }
+            PanelButton("RESET TEMPO", Modifier.weight(1f).fillMaxHeight(), fontSize = 9f) { vm.resetTempo() }
+            PanelButton("PANEL LOCK", Modifier.weight(1f).fillMaxHeight(), s.panelLock, Pal.orange, fontSize = 9f) { vm.toggleLock() }
+        }
+
+        SectionTitle("FILES AND IMPORT")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            PanelButton("ADD FOLDER", Modifier.weight(1f).fillMaxHeight(), fontSize = 10f) { vm.requestAddFolder() }
+            PanelButton("IMPORT FILES", Modifier.weight(1f).fillMaxHeight(), fontSize = 10f) { vm.requestImportFiles() }
+            PanelButton("OPEN USER LIBRARY", Modifier.weight(1f).fillMaxHeight(), fontSize = 10f) { vm.openUserPage() }
+        }
+        Text(
+            text = "Yamaha .STY (and any MIDI style with a CASM chunk) and Music Studio Rhythm .Style files are imported and played with the app's own voices. " +
+                "The sounds stored inside a .Style file are not played yet, and the time signature is assumed to be 4/4. " +
+                "Other formats (.set, .template, .music) are read and reported only; the original file is kept unchanged.",
+            color = Pal.dim,
+            fontSize = fsp(8f),
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        SectionTitle("SKIN")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            for (i in Skins.ALL.indices) {
+                PanelButton(
+                    text = Skins.ALL[i].name,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.skin == i,
+                    activeColor = Pal.gold,
+                    fontSize = 9f
+                ) { vm.setSkin(i) }
+            }
+        }
+        Text(
+            text = "Skins change the colours of the whole panel. They are drawn by the app itself, so switching is instant.",
+            color = Pal.dim,
+            fontSize = fsp(8f),
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+
+        SectionTitle("AUDIO")
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            for (i in 0 until Tone.COUNT) {
+                PanelButton(
+                    text = "TONE: " + Tone.NAMES[i],
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.tone == i,
+                    activeColor = Pal.gold,
+                    fontSize = 10f
+                ) { vm.setTone(i) }
+            }
+        }
+        Text(
+            text = "Master tone is an equalizer on the final mix. CLEAR cuts low-end mud and adds presence and air, WARM does the opposite, FLAT turns it off.",
+            color = Pal.dim,
+            fontSize = fsp(8f),
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+        Row(Modifier.fillMaxWidth().height(24.dp)) {
+            for (f in listOf(128, 256, 512)) {
+                PanelButton(
+                    text = "BUFFER " + f,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    active = s.bufferFrames == f,
+                    activeColor = Pal.gold,
+                    fontSize = 10f
+                ) { vm.setBuffer(f) }
+            }
+        }
+        Text(
+            text = "Smaller buffer = lower delay but more risk of crackle. If you hear crackles, choose 512. " +
+                "Status: " + (if (s.audioOk) "audio running" else "audio stopped") +
+                ", dropouts (underruns): " + s.underruns + ", voices sounding: " + s.voices + " of 80.",
+            color = Pal.text,
+            fontSize = fsp(9f),
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        SectionTitle("ABOUT")
+        Text(
+            text = "ETHIO YAMAHA is an independently developed arranger keyboard inspired by the performance " +
+                "experience of professional arranger workstations. It is not official Yamaha software. " +
+                "Sounds are synthesized inside the app; real sampled instruments and SoundFont support are planned for a later stage.",
+            color = Pal.dim,
+            fontSize = fsp(9f),
+            modifier = Modifier.padding(bottom = 20.dp)
         )
     }
 }
 
+// ----------------------------------------------------------------------
+//  USER: folder browser (styles from the folders the user added)
+// ----------------------------------------------------------------------
 @Composable
 private fun UserPage(vm: ArrangerViewModel, s: UiState) {
     val u = s.user
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().height(24.dp * LocalScale.current),
+            Modifier.fillMaxWidth().height(40.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PanelButton("ADD FOLDER", Modifier.weight(1f).fillMaxHeight(), fontSize = 7.5f) { vm.requestAddFolder() }
-            PanelButton("IMPORT FILES", Modifier.weight(1f).fillMaxHeight(), fontSize = 7.5f) { vm.requestImportFiles() }
-            PanelButton("UP", Modifier.weight(0.6f).fillMaxHeight(), u.tree.isNotEmpty(), Pal.orange, fontSize = 7.5f) { vm.userUp() }
-            PanelButton("TOP", Modifier.weight(0.6f).fillMaxHeight(), fontSize = 7.5f) { vm.userTop() }
+            PanelButton("ADD FOLDER", Modifier.weight(1f).fillMaxHeight(), fontSize = 10f) { vm.requestAddFolder() }
+            PanelButton("IMPORT FILES", Modifier.weight(1f).fillMaxHeight(), fontSize = 10f) { vm.requestImportFiles() }
+            PanelButton("UP", Modifier.weight(0.6f).fillMaxHeight(), u.tree.isNotEmpty(), Pal.orange, fontSize = 10f) { vm.userUp() }
+            PanelButton("TOP", Modifier.weight(0.6f).fillMaxHeight(), fontSize = 10f) { vm.userTop() }
         }
         Text(
             text = if (u.tree.isEmpty()) "USER  >  folders" else "USER  >  " + u.titles.joinToString("  >  "),
             color = Pal.goldBright,
-            fontSize = fsp(7f),
+            fontSize = fsp(10f),
             maxLines = 1,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
-
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(23.dp * LocalScale.current)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            PanelButton(
-                "BUILT-IN",
-                Modifier.width(62.dp).fillMaxHeight(),
-                active = s.activeKitId.isEmpty(),
-                activeColor = Pal.gold,
-                fontSize = 6.5f
-            ) {
-                vm.selectDrumKit("")
-            }
-
-            s.drumKits.forEach { kit ->
-                PanelButton(
-                    kit.name,
-                    Modifier.width(88.dp).fillMaxHeight(),
-                    active = s.activeKitId == kit.id,
-                    activeColor = Pal.green,
-                    fontSize = 6.5f
-                ) {
-                    vm.selectDrumKit(kit.id)
-                }
-            }
-        }
-
-        // Independent arranger drum-kit assignments.
-        listOf(
-            Triple("RHYTHM1", 0, s.rhythm1KitId),
-            Triple("RHYTHM2", 1, s.rhythm2KitId)
-        ).forEach { (trackName, track, selectedId) ->
-            Row(
-                Modifier.fillMaxWidth()
-                    .height(23.dp * LocalScale.current)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                PanelButton(
-                    "$trackName BUILT-IN",
-                    Modifier.width(82.dp).fillMaxHeight(),
-                    active = selectedId.isEmpty(),
-                    activeColor = Pal.gold,
-                    fontSize = 6.5f
-                ) {
-                    vm.selectDrumKitForTrack(track, "")
-                }
-                s.drumKits.forEach { kit ->
-                    PanelButton(
-                        kit.name,
-                        Modifier.width(88.dp).fillMaxHeight(),
-                        active = selectedId == kit.id,
-                        activeColor = Pal.green,
-                        fontSize = 6.5f
-                    ) {
-                        vm.selectDrumKitForTrack(track, kit.id)
-                    }
-                }
-            }
-        }
-
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             items(u.entries.size) { i ->
                 val e = u.entries[i]
                 val tag = if (e.isDir) "[ DIR ]" else "[ " + e.kind.label + " ]"
                 PanelButton(
                     text = tag + "   " + e.name,
-                    modifier = Modifier.fillMaxWidth().height(20.dp * LocalScale.current),
+                    modifier = Modifier.fillMaxWidth().height(42.dp),
                     active = !e.isDir && e.kind.supported,
                     activeColor = if (e.isDir) Pal.gold else Pal.blue,
-                    fontSize = 7.5f
+                    fontSize = 11f
                 ) { if (e.isDir) vm.userOpen(e) else vm.userPick(e) }
             }
         }
         Text(
             text = (if (u.busy) "Working...  " else "") + u.message,
             color = if (u.busy) Pal.orange else Pal.dim,
-            fontSize = fsp(6.2f),
+            fontSize = fsp(9f),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 30.dp * LocalScale.current)
+                .heightIn(max = 110.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(top = 1.dp)
+                .padding(top = 4.dp)
         )
     }
 }

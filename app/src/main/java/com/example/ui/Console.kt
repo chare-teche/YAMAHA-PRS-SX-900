@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -255,265 +253,89 @@ private fun LcdCell(
     ) { content() }
 }
 
-/** Small tappable cell used on the compact LCD main page. Every size follows [LocalScale], so it fits any LCD size. */
+/** Main page: style box on the left, the four keyboard parts on the right. Tapping a cell opens its page inside this same LCD. */
 @Composable
-private fun MiniCell(
-    modifier: Modifier,
-    selected: Boolean = false,
-    color: Color = Color(0xFF0D1B33),
-    onClick: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    val cb by rememberUpdatedState(onClick)
-    val u = LocalScale.current
-    val shape = RoundedCornerShape((2f * u).dp)
-    Box(
-        modifier
-            .padding((0.6f * u).dp)
-            .clip(shape)
-            .background(if (selected) Brush.horizontalGradient(listOf(Color(0xFF1D63B8), Color(0xFF10376B))) else Brush.horizontalGradient(listOf(color, Color(0xFF080F1E))))
-            .border(0.5.dp, if (selected) Pal.goldBright else Pal.edge, shape)
-            .pointerInput(Unit) { detectTapGestures(onTap = { cb() }) }
-            .padding(horizontal = (2.5f * u).dp),
-        contentAlignment = Alignment.CenterStart
-    ) { content() }
-}
-
-/**
- * Main page of the (small) LCD. Everything is one line per item, small, and cut with "..." when too long,
- * so a long style or voice name can never fill the display. Bigger pages (style, voice, menu, setting) open full screen.
- */
-@Composable
-internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier, hint: String = "") {
-    val u = LocalScale.current
+internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
     val st = Styles.all.getOrNull(s.styleIdx)
     val sec = Sec.values()[if (s.running) s.playingSection else s.targetMain]
     Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFF0C182E), Color(0xFF070E1C))))) {
-        // ---- title bar ----
         Row(
             Modifier
                 .fillMaxWidth()
-                .height((13f * u).dp)
-                .background(Brush.horizontalGradient(listOf(Color(0xFFFF8F00), Color(0xFFE65100))))
-                .padding(horizontal = (3f * u).dp),
+                .height(13.dp * LocalScale.current)
+                .background(Brush.horizontalGradient(listOf(Color(0xFFFF8A00), Color(0xFFF07000), Color(0xFFFF8A00))))
+                .padding(horizontal = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FlagBadge(Modifier.size(width = (10f * u).dp, height = (6f * u).dp))
             Text(
-                " MAIN PAGE", color = Color.White, fontSize = fsp(6.5f), fontWeight = FontWeight.ExtraBold,
-                maxLines = 1, softWrap = false, modifier = Modifier.weight(1f)
+                "Main Page", color = Color.White, fontSize = fsp(7.5f), fontWeight = FontWeight.ExtraBold,
+                maxLines = 1, modifier = Modifier.weight(1f)
             )
-            val pulse by animateFloatAsState(
-                if (s.running) 1f else 0.25f,
-                tween(140),
-                label = "beatPulse"
-            )
-            val beatCount = s.timeSig.substringBefore("/")
-                .toIntOrNull()?.coerceIn(1, 4) ?: 4
-            Row(
-                Modifier.padding(end = (3f * u).dp),
-                horizontalArrangement = Arrangement.spacedBy((1f * u).dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                for (beatSlot in 1..beatCount) {
-                    Box(
-                        Modifier
-                            .size(
-                                width = (3f * u).dp,
-                                height = (5f * u).dp
-                            )
-                            .clip(RoundedCornerShape(1.dp))
-                            .background(
-                                if (s.running && s.beat == beatSlot)
-                                    Color(0xFF7CF3FF).copy(alpha = pulse)
-                                else
-                                    Color(0xFF263449)
-                            )
-                    )
-                }
-            }
-            Text(
-                sec.label + "  " + s.chordText, color = Color(0xFFFFF3C4), fontSize = fsp(6f), fontWeight = FontWeight.Bold,
-                maxLines = 1, softWrap = false
-            )
+            val pulse by animateFloatAsState(if (s.running && s.beat % 2 == 1) 1f else 0.25f, tween(140), label = "beatPulse")
+            Box(Modifier.padding(end = 4.dp).size(6.dp).alpha(pulse).clip(CircleShape).background(Pal.blueGlow))
+            Text(sec.label + "   " + s.chordText, color = Color.White, fontSize = fsp(7f), fontWeight = FontWeight.Bold, maxLines = 1)
         }
-        // ---- body ----
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                MiniCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF6B1B1B), onClick = { vm.openScreen(Screen.STYLE) }) {
+                LcdCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF3A1414), onClick = { vm.openScreen(Screen.STYLE) }) {
                     Column {
-                        Text(
-                            st?.name ?: "Style", color = Pal.text, fontSize = fsp(6.8f), fontWeight = FontWeight.Bold,
-                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            s.tempo.toString() + " BPM  " + s.timeSig,
-                            color = Pal.silver, fontSize = fsp(5.2f),
-                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            "MST " + (s.masterVol * 100).toInt() +
-                                "  STY " + (s.styleVol * 100).toInt() +
-                                "  TRN " + (if (s.transpose > 0) "+" else "") + s.transpose,
-                            color = Color(0xFF7CF3FF), fontSize = fsp(4.8f),
-                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis
-                        )
+                        Text(st?.name ?: "Style", color = Color(0xFFFF8A6B), fontSize = fsp(8f), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("tempo " + s.tempo + " bpm", color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1)
+                        Text("meter " + s.timeSig + "   " + (st?.category ?: ""), color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                Row(Modifier.weight(1f).fillMaxWidth()) {
-                    MiniCell(Modifier.weight(1f).fillMaxHeight(), onClick = { vm.openScreen(Screen.REGIST) }) {
-                        Text(
-                            "REG " + (if (s.activeReg >= 0) (s.activeReg + 1).toString() else "-"), color = Pal.green, fontSize = fsp(5.4f),
-                            fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
-                        )
+                LcdCell(Modifier.weight(1f).fillMaxWidth(), onClick = { vm.openScreen(Screen.REGIST) }) {
+                    Column {
+                        Text("REGIST " + (s.activeReg + 1), color = Pal.green, fontSize = fsp(7.5f), fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("Registration Memory", color = Pal.dim, fontSize = fsp(6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    MiniCell(Modifier.weight(1f).fillMaxHeight(), onClick = { vm.applyOts(((s.activeOts + 1) % 4 + 4) % 4) }) {
-                        Text(
-                            "KBD " + (if (s.activeOts >= 0) (s.activeOts + 1).toString() else "-"), color = Color(0xFF6FC3FF), fontSize = fsp(5.4f),
-                            fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
-                        )
+                }
+                LcdCell(Modifier.weight(1f).fillMaxWidth(), onClick = { vm.openUserPage() }) {
+                    Column {
+                        Text("User Library", color = Pal.blueGlow, fontSize = fsp(7.5f), fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("user chord: " + (if (s.chordKeys == 0) "AUTO" else s.chordKeys.toString() + " KEY"), color = Pal.dim, fontSize = fsp(6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             Column(Modifier.weight(1.7f).fillMaxHeight()) {
-                val tags = listOf("R1", "R2", "R3", "L")
-
                 for (i in 0..3) {
                     val p = s.parts[i]
                     val vName = Voices.ALL.getOrNull(p.voiceIdx)?.name ?: "Voice"
-
-                    MiniCell(
-                        Modifier.weight(1f).fillMaxWidth(),
-                        selected = s.selectedPart == i,
-                        onClick = {
-                            vm.selectPart(i)
-                            vm.openScreen(Screen.VOICE)
-                        }
+                    LcdCell(
+                        Modifier.weight(1f).fillMaxWidth(), selected = s.selectedPart == i,
+                        onClick = { vm.selectPart(i); vm.openScreen(Screen.VOICE) }
                     ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(
-                                horizontal = (2f * u).dp,
-                                vertical = (1f * u).dp
-                            ),
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
                                 Text(
-                                    tags[i],
-                                    color = Pal.gold,
-                                    fontSize = fsp(5f),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    maxLines = 1,
-                                    softWrap = false
+                                    vName, color = if (p.enabled) Color(0xFF4DB8FF) else Pal.dim, fontSize = fsp(8f), fontWeight = FontWeight.Bold,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
-
                                 Text(
-                                    " " + vName,
-                                    color = if (p.enabled) Color(0xFF9ED8FF) else Pal.dim,
-                                    fontSize = fsp(5.8f),
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
+                                    p.name + "   octave " + p.octave + "   vol " + (p.volume * 100).toInt(),
+                                    color = Pal.silver, fontSize = fsp(6.3f), maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
-
-                                Box(
-                                    Modifier
-                                        .size(
-                                            width = (15f * u).dp,
-                                            height = (8f * u).dp
-                                        )
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(
-                                            if (p.enabled) Color(0xFF176B48)
-                                            else Color(0xFF30394A)
-                                        )
-                                        .pointerInput(i) {
-                                            detectTapGestures {
-                                                vm.togglePart(i)
-                                            }
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        if (p.enabled) "ON" else "OFF",
-                                        color = Color.White,
-                                        fontSize = fsp(4.2f),
-                                        fontWeight = FontWeight.ExtraBold,
-                                        maxLines = 1
-                                    )
-                                }
                             }
-
-                            Canvas(
+                            Box(
                                 Modifier
-                                    .fillMaxWidth()
-                                    .height((5f * u).dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                                    .pointerInput(i) {
-                                        fun updateVolume(x: Float) {
-                                            val fraction =
-                                                (x / size.width.toFloat()).coerceIn(0f, 1f)
-                                            vm.setPartVolume(i, fraction)
-                                        }
-                                        detectTapGestures { updateVolume(it.x) }
-                                    }
-                                    .pointerInput(i) {
-                                        detectDragGestures { change, _ ->
-                                            change.consume()
-                                            val fraction =
-                                                (change.position.x / size.width.toFloat())
-                                                    .coerceIn(0f, 1f)
-                                            vm.setPartVolume(i, fraction)
-                                        }
-                                    }
-                            ) {
-                                val trackY = size.height * 0.30f
-                                val trackHeight = size.height * 0.40f
-                                val radius = androidx.compose.ui.geometry.CornerRadius(
-                                    trackHeight / 2f,
-                                    trackHeight / 2f
-                                )
-                                drawRoundRect(
-                                    Color(0xFF263449),
-                                    Offset(0f, trackY),
-                                    Size(size.width, trackHeight),
-                                    radius
-                                )
-                                drawRoundRect(
-                                    if (p.enabled) Color(0xFF5CFFA6)
-                                    else Color(0xFF596477),
-                                    Offset(0f, trackY),
-                                    Size(size.width * p.volume.coerceIn(0f, 1f), trackHeight),
-                                    radius
-                                )
-                                drawCircle(
-                                    Color(0xFFFFD54F),
-                                    radius = size.height * 0.42f,
-                                    center = Offset(
-                                        size.width * p.volume.coerceIn(0f, 1f),
-                                        size.height / 2f
-                                    )
-                                )
-                            }
+                                    .padding(start = 3.dp)
+                                    .width(5.dp)
+                                    .fillMaxHeight(0.8f)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(if (p.enabled) Pal.green else Color(0xFF2A3347))
+                                    .pointerInput(i) { detectTapGestures { vm.togglePart(i) } }
+                            )
                         }
                     }
                 }
             }
         }
-        // ---- status line: a short hint from the last button you pressed, else the arranger status ----
-        val status = (if (s.running) "RUN " else "STOP ") + s.tempo + "BPM " + String.format("%03d.%d", s.measure, s.beat) +
-            (if (s.audioOk) " OK " else " AUDIO OFF ") + s.banner
         Text(
-            text = if (hint.isNotEmpty()) hint else status,
-            color = if (hint.isNotEmpty()) Pal.goldBright else if (s.audioOk && s.underruns == 0) Pal.green else Pal.orange,
-            fontSize = fsp(5.4f), fontWeight = if (hint.isNotEmpty()) FontWeight.Bold else FontWeight.Normal,
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth().height((9f * u).dp).background(Pal.navyDeep).padding(horizontal = (3f * u).dp)
+            text = (if (s.running) "RUN  " else "STOP  ") + s.tempo + " BPM (" + s.timeSig + ")  " + String.format("%03d.%d", s.measure, s.beat) +
+                "  " + (if (s.audioOk) "AUDIO OK" else "AUDIO OFF") + "  V" + s.voices + "  " + s.banner,
+            color = if (s.audioOk && s.underruns == 0) Pal.green else Pal.orange,
+            fontSize = fsp(6f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth().background(Pal.navyDeep).padding(horizontal = 4.dp, vertical = 1.dp)
         )
     }
 }
@@ -593,7 +415,7 @@ private fun RightControls(vm: ArrangerViewModel, s: UiState, modifier: Modifier)
                     HwButton("3 KEY", Modifier.weight(1f).fillMaxHeight(), s.chordKeys == 3, Pal.green) { vm.setChordKeys(3) }
                 }
                 Row(Modifier.fillMaxWidth().weight(1f)) {
-                    val partNames = listOf("R1", "R2", "R3", "LEFT")
+                    val partNames = listOf("UPPER", "MIX 1", "MIX 2", "SPLIT")
                     for (pi in 0..3) {
                         val p = s.parts[pi]
                         HwButton(
