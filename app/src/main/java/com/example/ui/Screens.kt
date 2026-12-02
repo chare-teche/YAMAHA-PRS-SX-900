@@ -1,6 +1,10 @@
 package com.example.ui
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.graphicsLayer
@@ -511,6 +515,18 @@ private fun VFader(
     onChange: (Float) -> Unit, onMute: () -> Unit, modifier: Modifier
 ) {
     val cb by rememberUpdatedState(onChange)
+    val animatedValue by animateFloatAsState(
+        targetValue = value,
+        animationSpec = tween(durationMillis = 70),
+        label = "fader-$label"
+    )
+    val ledPulse = rememberInfiniteTransition(label = "fader-led-$label")
+        .animateFloat(
+            initialValue = 0.62f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(420), RepeatMode.Reverse),
+            label = "fader-led-pulse-$label"
+        ).value
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = Pal.text, fontSize = fsp(5.5f), fontWeight = FontWeight.Bold, maxLines = 1)
         Text((value * 127).toInt().toString(), color = Pal.goldBright, fontSize = fsp(5.5f), maxLines = 1)
@@ -540,12 +556,17 @@ private fun VFader(
             }
             val leds = 14
             val lh = trackH / leds
-            val lit = (value * leds).toInt()
+            val lit = (animatedValue * leds).toInt()
             for (i in 0 until leds) {
                 val y = top + trackH - (i + 1) * lh
-                drawRect(if (i < lit) color else Color(0xFF10203A), Offset(cx + 8.dp.toPx(), y + 0.6f), Size(2.dp.toPx(), lh - 1.2f))
+                val ledColor = if (i < lit) {
+                    color.copy(alpha = if (i == lit - 1) ledPulse else 0.9f)
+                } else {
+                    Color(0xFF10203A)
+                }
+                drawRect(ledColor, Offset(cx + 8.dp.toPx(), y + 0.6f), Size(2.dp.toPx(), lh - 1.2f))
             }
-            val cy = top + trackH * (1f - value)
+            val cy = top + trackH * (1f - animatedValue)
             drawRoundRect(Color(0xFF3A4254), Offset(cx - 8.dp.toPx(), cy - capH / 2f), Size(16.dp.toPx(), capH), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             drawRect(Color(0xFFFFFFFF), Offset(cx - 7.dp.toPx(), cy - 0.5f), Size(14.dp.toPx(), 1.2f))
         }

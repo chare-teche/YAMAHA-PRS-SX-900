@@ -147,10 +147,13 @@ private fun PanelImage(vm: ArrangerViewModel, s: UiState, modifier: Modifier) {
     val panelMap = LocalPanelMap.current
     BoxWithConstraints(modifier) {
         Image(
-            painter = painterResource(R.drawable.panel_ui),
+            painter = painterResource(
+                if (s.screen == Screen.MIXER) R.drawable.panel_slider_mode else R.drawable.panel_ui
+            ),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds
+            alignment = Alignment.TopCenter,
+            contentScale = if (s.screen == Screen.MIXER) ContentScale.Crop else ContentScale.FillBounds
         )
 
         // ---- Real LCD placed over the LCD of the picture ----
