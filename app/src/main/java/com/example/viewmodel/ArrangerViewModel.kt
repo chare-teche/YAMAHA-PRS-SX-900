@@ -35,9 +35,7 @@ import kotlinx.coroutines.launch
 enum class Screen { VOICE, STYLE, MIXER, PADS, REGIST, SETTINGS, USER }
 
 enum class KeyLayout(val label: String, val lo: Int, val hi: Int) {
-    K49("49 keys", 36, 84), K61("61 keys", 36, 96), K76("76 keys", 28, 103), K88("88 keys", 21, 108),
-    /** ORG style: 7 to 32 white keys visible, anywhere in C1 - C8. */
-    ORG("ORG 7-32 keys", 24, 108)
+    K49("49 keys", 36, 84), K61("61 keys", 36, 96), K76("76 keys", 28, 103), K88("88 keys", 21, 108)
 }
 
 /** Parts in display order: RIGHT 1, RIGHT 2, RIGHT 3, LEFT. */
@@ -67,10 +65,10 @@ data class PartUi(
 data class UiState(
     val screen: Screen? = null,
     val parts: List<PartUi> = listOf(
-        PartUi("UPPER", true, 0),
-        PartUi("MIX 1", false, 3),
-        PartUi("MIX 2", false, 6),
-        PartUi("SPLIT", false, 3)
+        PartUi("RIGHT 1", true, 0),
+        PartUi("RIGHT 2", false, 3),
+        PartUi("RIGHT 3", false, 6),
+        PartUi("LEFT", false, 3)
     ),
     val selectedPart: Int = 0,
     val styleIdx: Int = 0,
@@ -85,8 +83,6 @@ data class UiState(
     val chordText: String = "C Maj",
     /** User chord mode: 0 = automatic, 1/2/3 = the chord changes only when that many keys are held. */
     val chordKeys: Int = 0,
-    /** SPLIT button pressed: the next key touched becomes the split point. */
-    val splitSetMode: Boolean = false,
     val skin: Int = 0,
     val kitName: String = "",
     val acmp: Boolean = true,
@@ -118,20 +114,22 @@ data class UiState(
     val peak: Float = 0f,
     val user: UserState = UserState(),
     // keyboard settings
-    val keyLayout: KeyLayout = KeyLayout.ORG,
+    val keyLayout: KeyLayout = KeyLayout.K61,
     val keyHeight: Float = 0.51f,       // share of the screen height used by the keyboard (the control deck gets the rest)
     val visibleWhites: Int = 15,
-    val startIdx: Int = 14,             // first visible white key (index in the layout; ORG layout starts at C1, so 14 = C3)
+    val startIdx: Int = 7,              // first visible white key (index in the layout)
     val blackWidth: Float = 0.60f,      // black key width relative to a white key
     val blackHeight: Float = 0.62f,     // black key length relative to a white key
     val showLabels: Boolean = true,
     val fixedVelocity: Boolean = false,
-    val bufferFrames: Int = 256
+    val bufferFrames: Int = 256,
+    /** True after the SPLIT panel button: the next key you touch becomes the split point. */
+    val splitLearning: Boolean = false
 )
 
 class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
-        val PART_CH = intArrayOf(6, 7, 8, 10)  // UPPER, MIX 1, MIX 2, SPLIT
+        val PART_CH = intArrayOf(6, 7, 8, 10)  // RIGHT1, RIGHT2, RIGHT3, LEFT
     }
 
     val engine = SynthEngine()
@@ -171,13 +169,13 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------
     private fun loadState(): UiState {
         val d = UiState()
-        val layout = KeyLayout.ORG
+        val layout = KeyLayout.values().getOrElse(prefs.getInt("layout", d.keyLayout.ordinal)) { d.keyLayout }
         val regs = List(8) { prefs.getString("reg$it", "") ?: "" }
         return d.copy(
             keyLayout = layout,
             keyHeight = prefs.getFloat("keyHeight3", d.keyHeight),
-            visibleWhites = prefs.getInt("orgKeys", d.visibleWhites).coerceIn(7, 32),
-            startIdx = prefs.getInt("orgStart", d.startIdx).coerceIn(0, 49 - 7),
+            visibleWhites = prefs.getInt("visible", d.visibleWhites),
+            startIdx = prefs.getInt("startIdx", d.startIdx),
             blackWidth = prefs.getFloat("blackW", d.blackWidth),
             blackHeight = prefs.getFloat("blackH", d.blackHeight),
             showLabels = prefs.getBoolean("labels", d.showLabels),
@@ -260,9 +258,9 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------------
     fun noteDown(n: Int, yFrac: Float) {
         val s = _ui.value
-        if (s.splitSetMode) {
+        if (s.splitLearning) {
             setSplit(n)
-            _ui.update { it.copy(splitSetMode = false, banner = "Split point: " + Chords.NOTE_NAMES[n % 12] + (n / 12 - 1)) }
+            _ui.update { it.copy(splitLearning = false, banner = "Split point set") }
             return
         }
         val vel = if (s.fixedVelocity) 100 else (45 + yFrac.coerceIn(0f, 1f) * 82f).toInt()
@@ -587,24 +585,18 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
     fun setBlackHeight(v: Float) { _ui.update { it.copy(blackHeight = v) }; save { putFloat("blackH", v) } }
     fun setShowLabels(v: Boolean) { _ui.update { it.copy(showLabels = v) }; save { putBoolean("labels", v) } }
     fun setFixedVelocity(v: Boolean) { _ui.update { it.copy(fixedVelocity = v) }; save { putBoolean("fixedVel", v) } }
+    fun toggleSplitLearn() = _ui.update { it.copy(splitLearning = !it.splitLearning, banner = if (!it.splitLearning) "Touch a key to set the SPLIT point" else "Ready") }
+
     fun setSplit(v: Int) { allNotesOff(); _ui.update { it.copy(splitNote = v) }; save { putInt("split", v) } }
 
     fun setVisibleWhites(v: Int) {
         allNotesOff()
         _ui.update { s ->
             val whites = whiteCount(s.keyLayout)
-            val vis = v.coerceIn(7, minOf(32, whites))
+            val vis = v.coerceIn(8, whites)
             s.copy(visibleWhites = vis, startIdx = s.startIdx.coerceIn(0, whites - vis))
         }
-        save { putInt("orgKeys", _ui.value.visibleWhites) }
-    }
-
-    /** Start octave of the visible keys (ORG layout starts at C1). */
-    fun setStartOctave(o: Int) = setStartIdx((o - 1) * 7)
-
-    fun toggleSplitSet() {
-        if (locked()) return
-        _ui.update { it.copy(splitSetMode = !it.splitSetMode, banner = if (!it.splitSetMode) "Touch a key to set the split point" else "Split point unchanged") }
+        save { putInt("visible", _ui.value.visibleWhites) }
     }
 
     fun setStartIdx(v: Int) {
@@ -612,7 +604,7 @@ class ArrangerViewModel(app: Application) : AndroidViewModel(app) {
             val max = (whiteCount(s.keyLayout) - s.visibleWhites).coerceAtLeast(0)
             s.copy(startIdx = v.coerceIn(0, max))
         }
-        save { putInt("orgStart", _ui.value.startIdx) }
+        save { putInt("startIdx", _ui.value.startIdx) }
     }
 
     fun setBuffer(frames: Int) {

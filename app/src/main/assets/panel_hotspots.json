@@ -1,0 +1,1701 @@
+{
+ "image": "app/src/main/res/drawable-nodpi/panel_ui.png",
+ "imageWidth": 1780,
+ "imageHeight": 421,
+ "note": "All numbers are pixels of panel_ui.png. cx,cy = centre; w,h = touch area. Divide by 1780/421 to get fractions. NEVER edit panel_ui.png.",
+ "ledOffColors": {
+  "note": "unlit LED look is copied from the picture itself, see coverFrom"
+ },
+ "hotspots": [
+  {
+   "id": "1",
+   "label": "REWIND",
+   "cx": 466,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "style.prev"
+  },
+  {
+   "id": "2",
+   "label": "FORWARD",
+   "cx": 520,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "style.next"
+  },
+  {
+   "id": "3",
+   "label": "PREV",
+   "cx": 573,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "section.mainA"
+  },
+  {
+   "id": "4",
+   "label": "PLAY/STOP",
+   "cx": 630,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "start.toggle"
+  },
+  {
+   "id": "5",
+   "label": "SELECT",
+   "cx": 685,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.style"
+  },
+  {
+   "id": "6",
+   "label": "CH-ME",
+   "cx": 464,
+   "cy": 125,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "track.chord",
+   "led": {
+    "cx": 464,
+    "cy": 119,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "7",
+   "label": "CH-MU",
+   "cx": 518,
+   "cy": 125,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "track.bass",
+   "led": {
+    "cx": 518,
+    "cy": 119,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "8",
+   "label": "DR-MU",
+   "cx": 573,
+   "cy": 125,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "track.drums",
+   "led": {
+    "cx": 573,
+    "cy": 119,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "9",
+   "label": "CH-SL",
+   "cx": 629,
+   "cy": 125,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "track.pad",
+   "led": {
+    "cx": 629,
+    "cy": 119,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "10",
+   "label": "CH-SU",
+   "cx": 685,
+   "cy": 125,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.slider",
+   "led": {
+    "cx": 685,
+    "cy": 119,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "11",
+   "label": "TEMPO",
+   "cx": 464,
+   "cy": 174,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "tempo.tap",
+   "led": {
+    "cx": 464,
+    "cy": 168,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "12",
+   "label": "OCTAVE",
+   "cx": 518,
+   "cy": 174,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "part.octave.cycle",
+   "led": {
+    "cx": 518,
+    "cy": 168,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "13",
+   "label": "TRAN",
+   "cx": 573,
+   "cy": 174,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "transpose.cycle",
+   "led": {
+    "cx": 573,
+    "cy": 168,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "14",
+   "label": "-",
+   "cx": 629,
+   "cy": 174,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "tempo.minus",
+   "led": {
+    "cx": 629,
+    "cy": 168,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "15",
+   "label": "+",
+   "cx": 685,
+   "cy": 174,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "tempo.plus",
+   "led": {
+    "cx": 685,
+    "cy": 168,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "16",
+   "label": "AUTO FILL",
+   "cx": 629,
+   "cy": 227,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "autofill.toggle",
+   "led": {
+    "cx": 629,
+    "cy": 221,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "17",
+   "label": "RESET TE",
+   "cx": 685,
+   "cy": 227,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "tempo.reset",
+   "led": {
+    "cx": 685,
+    "cy": 221,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "18",
+   "label": "MASTER",
+   "cx": 383,
+   "cy": 171,
+   "w": 80,
+   "h": 80,
+   "kind": "knob",
+   "action": "master.volume",
+   "radius": 40,
+   "drag": "vertical",
+   "range": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "19",
+   "label": "BALANCE",
+   "cx": 383,
+   "cy": 268,
+   "w": 60,
+   "h": 60,
+   "kind": "knob",
+   "action": "style.volume",
+   "radius": 30,
+   "drag": "vertical",
+   "range": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "20",
+   "label": "CHORD DRUM",
+   "cx": 483,
+   "cy": 268,
+   "w": 60,
+   "h": 60,
+   "kind": "knob",
+   "action": "userchord.cycle",
+   "radius": 30,
+   "drag": "tap-cycle",
+   "steps": [
+    "AUTO",
+    "1 KEY",
+    "2 KEYS",
+    "3 KEYS"
+   ]
+  },
+  {
+   "id": "21",
+   "label": "FADE",
+   "cx": 575,
+   "cy": 274,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "fade.toggle",
+   "led": {
+    "cx": 575,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "22",
+   "label": "SYN START",
+   "cx": 630,
+   "cy": 274,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "syncstart.toggle",
+   "led": {
+    "cx": 630,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "23",
+   "label": "SYN STOP",
+   "cx": 685,
+   "cy": 274,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "syncstop.toggle",
+   "led": {
+    "cx": 685,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "24",
+   "label": "MENU",
+   "cx": 1106,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.settings"
+  },
+  {
+   "id": "25",
+   "label": "EXIT",
+   "cx": 1161,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.close"
+  },
+  {
+   "id": "26",
+   "label": "RECORD",
+   "cx": 1235,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "registration.arm",
+   "led": {
+    "cx": 1235,
+    "cy": 72,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "27",
+   "label": "SETTING",
+   "cx": 1288,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.settings",
+   "led": {
+    "cx": 1288,
+    "cy": 72,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "28",
+   "label": "MY SET",
+   "cx": 1342,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.user",
+   "led": {
+    "cx": 1342,
+    "cy": 72,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "29",
+   "label": "FX/SET",
+   "cx": 1397,
+   "cy": 78,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "reverb.cycle",
+   "led": {
+    "cx": 1397,
+    "cy": 72,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "30",
+   "label": "MODE",
+   "cx": 1236,
+   "cy": 124,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "mastertone.cycle",
+   "led": {
+    "cx": 1236,
+    "cy": 118,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "31",
+   "label": "SET",
+   "cx": 1288,
+   "cy": 124,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.slider",
+   "led": {
+    "cx": 1288,
+    "cy": 118,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "32",
+   "label": "MIDI",
+   "cx": 1342,
+   "cy": 124,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.registration",
+   "led": {
+    "cx": 1342,
+    "cy": 118,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "33",
+   "label": "METRO",
+   "cx": 1397,
+   "cy": 124,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "screen.multipad",
+   "led": {
+    "cx": 1397,
+    "cy": 118,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "34",
+   "label": "PEDAL",
+   "cx": 1342,
+   "cy": 168,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "sustain.toggle",
+   "led": {
+    "cx": 1342,
+    "cy": 162,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "35",
+   "label": "SPLIT",
+   "cx": 1397,
+   "cy": 168,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "split.learn",
+   "led": {
+    "cx": 1397,
+    "cy": 162,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "36",
+   "label": "UPPER",
+   "cx": 1236,
+   "cy": 211,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "voice.upper.toggle",
+   "led": {
+    "cx": 1236,
+    "cy": 205,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "37",
+   "label": "MIX 1",
+   "cx": 1290,
+   "cy": 211,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "voice.mix1.toggle",
+   "led": {
+    "cx": 1290,
+    "cy": 205,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "38",
+   "label": "MIX 2",
+   "cx": 1342,
+   "cy": 211,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "voice.mix2.toggle",
+   "led": {
+    "cx": 1342,
+    "cy": 205,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "39",
+   "label": "SPLIT VOICE",
+   "cx": 1397,
+   "cy": 211,
+   "w": 44,
+   "h": 30,
+   "kind": "button",
+   "action": "voice.split.toggle",
+   "led": {
+    "cx": 1397,
+    "cy": 205,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "40",
+   "label": "BIG DIAL",
+   "cx": 1130,
+   "cy": 151,
+   "w": 90,
+   "h": 90,
+   "kind": "dial",
+   "action": "tempo.dial",
+   "radius": 42,
+   "stepPx": 14
+  },
+  {
+   "id": "41",
+   "label": "<",
+   "cx": 1099,
+   "cy": 225,
+   "w": 34,
+   "h": 34,
+   "kind": "roundbutton",
+   "action": "tempo.minus"
+  },
+  {
+   "id": "42",
+   "label": ">",
+   "cx": 1158,
+   "cy": 225,
+   "w": 34,
+   "h": 34,
+   "kind": "roundbutton",
+   "action": "tempo.plus"
+  },
+  {
+   "id": "43",
+   "label": "Q.T.",
+   "cx": 1102,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "accompaniment.toggle",
+   "led": {
+    "cx": 1102,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": false,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "44",
+   "label": "STKS",
+   "cx": 1158,
+   "cy": 274,
+   "w": 34,
+   "h": 34,
+   "kind": "roundbutton",
+   "action": "skin.next"
+  },
+  {
+   "id": "45#1",
+   "label": "KEYBOARD SET 1",
+   "cx": 779,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "ots.apply.0",
+   "led": {
+    "cx": 779,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "45#2",
+   "label": "KEYBOARD SET 2",
+   "cx": 836,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "ots.apply.1",
+   "led": {
+    "cx": 836,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "45#3",
+   "label": "KEYBOARD SET 3",
+   "cx": 894,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "ots.apply.2",
+   "led": {
+    "cx": 894,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "45#4",
+   "label": "KEYBOARD SET 4",
+   "cx": 951,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "ots.apply.3",
+   "led": {
+    "cx": 951,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "46",
+   "label": "KEYBOARD SET 5",
+   "cx": 1008,
+   "cy": 274,
+   "w": 44,
+   "h": 28,
+   "kind": "button",
+   "action": "screen.voice",
+   "led": {
+    "cx": 1008,
+    "cy": 268,
+    "w": 17,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "10",
+     "note": "copy the unlit notch patch 36x27 px from CH-SU (cx-18,cy-17) to this button"
+    }
+   }
+  },
+  {
+   "id": "47#1",
+   "label": "INTRO I",
+   "cx": 245,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.intro1",
+   "led": {
+    "cx": 245,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "47#2",
+   "label": "INTRO II",
+   "cx": 294,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.intro2",
+   "led": {
+    "cx": 294,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "47#3",
+   "label": "INTRO III",
+   "cx": 343,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.intro3",
+   "led": {
+    "cx": 343,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "48#1",
+   "label": "VARIATION A",
+   "cx": 398,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.mainA",
+   "led": {
+    "cx": 398,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "48#2",
+   "label": "VARIATION B",
+   "cx": 446,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.mainB",
+   "led": {
+    "cx": 446,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "48#3",
+   "label": "VARIATION C",
+   "cx": 494,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.mainC",
+   "led": {
+    "cx": 494,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "48#4",
+   "label": "VARIATION D",
+   "cx": 543,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.mainD",
+   "led": {
+    "cx": 543,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "49",
+   "label": "BREAK",
+   "cx": 596,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.break",
+   "led": {
+    "cx": 596,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "50",
+   "label": "START",
+   "cx": 656,
+   "cy": 366,
+   "w": 52,
+   "h": 62,
+   "kind": "button",
+   "action": "start.toggle",
+   "led": {
+    "cx": 656,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#36D982",
+    "core": "#D6F7E6",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": null,
+     "note": "no unlit sample exists: cover with a rounded rect filled with the START face grey (about #9AA0A8, sample it from the upper face edge) then draw an unlit notch #C4C9CF"
+    }
+   }
+  },
+  {
+   "id": "51#1",
+   "label": "FILL 1",
+   "cx": 716,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.fill1",
+   "led": {
+    "cx": 716,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "51#2",
+   "label": "FILL 2",
+   "cx": 764,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.fill2",
+   "led": {
+    "cx": 764,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "51#3",
+   "label": "FILL 3",
+   "cx": 811,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.fill3",
+   "led": {
+    "cx": 811,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "51#4",
+   "label": "FILL 4",
+   "cx": 860,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.fill4",
+   "led": {
+    "cx": 860,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "52#1",
+   "label": "ENDING I",
+   "cx": 913,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.end1",
+   "led": {
+    "cx": 913,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "52#2",
+   "label": "ENDING II",
+   "cx": 962,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.end2",
+   "led": {
+    "cx": 962,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "52#3",
+   "label": "ENDING III",
+   "cx": 1011,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "section.end3",
+   "led": {
+    "cx": 1011,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#1",
+   "label": "REGISTRATION 1",
+   "cx": 1078,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.0",
+   "led": {
+    "cx": 1078,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#2",
+   "label": "REGISTRATION 2",
+   "cx": 1127,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.1",
+   "led": {
+    "cx": 1127,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#3",
+   "label": "REGISTRATION 3",
+   "cx": 1176,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.2",
+   "led": {
+    "cx": 1176,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#4",
+   "label": "REGISTRATION 4",
+   "cx": 1230,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.3",
+   "led": {
+    "cx": 1230,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#FF8C24",
+    "core": "#FFE8D3",
+    "bakedLitInPicture": true,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#5",
+   "label": "REGISTRATION 5",
+   "cx": 1279,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.4",
+   "led": {
+    "cx": 1279,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#6",
+   "label": "REGISTRATION 6",
+   "cx": 1328,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.5",
+   "led": {
+    "cx": 1328,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#7",
+   "label": "REGISTRATION 7",
+   "cx": 1382,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.6",
+   "led": {
+    "cx": 1382,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "53#8",
+   "label": "REGISTRATION 8",
+   "cx": 1430,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "registration.recall.7",
+   "led": {
+    "cx": 1430,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "54#1",
+   "label": "PAD 1",
+   "cx": 1496,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "pad.hit.0",
+   "led": {
+    "cx": 1496,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "54#2",
+   "label": "PAD 2",
+   "cx": 1545,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "pad.hit.1",
+   "led": {
+    "cx": 1545,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "54#3",
+   "label": "PAD 3",
+   "cx": 1592,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "pad.hit.2",
+   "led": {
+    "cx": 1592,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "54#4",
+   "label": "PAD 4",
+   "cx": 1640,
+   "cy": 366,
+   "w": 44,
+   "h": 62,
+   "kind": "button",
+   "action": "pad.hit.3",
+   "led": {
+    "cx": 1640,
+    "cy": 338,
+    "w": 22,
+    "h": 5,
+    "color": "#3DA0FF",
+    "core": "#D8ECFF",
+    "bakedLitInPicture": false,
+    "ledSlotVerified": true,
+    "coverFrom": {
+     "srcId": "53#5",
+     "note": "copy the unlit patch 36x26 px (cx-18,326) from REGISTRATION 5 to this button"
+    }
+   }
+  },
+  {
+   "id": "55",
+   "label": "LCD",
+   "cx": 896,
+   "cy": 149,
+   "w": 316,
+   "h": 178,
+   "kind": "lcd",
+   "action": "lcd.host",
+   "rect": [
+    738,
+    60,
+    316,
+    178
+   ]
+  }
+ ]
+}

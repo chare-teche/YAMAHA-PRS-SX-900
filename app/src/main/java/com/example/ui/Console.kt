@@ -262,24 +262,25 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(13.dp * LocalScale.current)
-                .background(Brush.horizontalGradient(listOf(Color(0xFFFF8A00), Color(0xFFF07000), Color(0xFFFF8A00))))
+                .height(15.dp * LocalScale.current)
+                .background(Brush.horizontalGradient(listOf(Color(0xFF102446), Color(0xFF1A386B), Color(0xFF102446))))
                 .padding(horizontal = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            FlagBadge(Modifier.size(width = 14.dp, height = 9.dp))
             Text(
-                "Main Page", color = Color.White, fontSize = fsp(7.5f), fontWeight = FontWeight.ExtraBold,
+                "  MAIN PAGE", color = Pal.goldBright, fontSize = fsp(7.5f), fontWeight = FontWeight.ExtraBold,
                 maxLines = 1, modifier = Modifier.weight(1f)
             )
             val pulse by animateFloatAsState(if (s.running && s.beat % 2 == 1) 1f else 0.25f, tween(140), label = "beatPulse")
             Box(Modifier.padding(end = 4.dp).size(6.dp).alpha(pulse).clip(CircleShape).background(Pal.blueGlow))
-            Text(sec.label + "   " + s.chordText, color = Color.White, fontSize = fsp(7f), fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(sec.label + "   " + s.chordText, color = Pal.goldBright, fontSize = fsp(7f), fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 LcdCell(Modifier.weight(2f).fillMaxWidth(), color = Color(0xFF3A1414), onClick = { vm.openScreen(Screen.STYLE) }) {
                     Column {
-                        Text(st?.name ?: "Style", color = Color(0xFFFF8A6B), fontSize = fsp(8f), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(st?.name ?: "Style", color = Pal.text, fontSize = fsp(8f), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text("tempo " + s.tempo + " bpm", color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1)
                         Text("meter " + s.timeSig + "   " + (st?.category ?: ""), color = Pal.silver, fontSize = fsp(6.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -293,7 +294,7 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
                 LcdCell(Modifier.weight(1f).fillMaxWidth(), onClick = { vm.openUserPage() }) {
                     Column {
                         Text("User Library", color = Pal.blueGlow, fontSize = fsp(7.5f), fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text("user chord: " + (if (s.chordKeys == 0) "AUTO" else s.chordKeys.toString() + " KEY"), color = Pal.dim, fontSize = fsp(6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("styles, kits, folders", color = Pal.dim, fontSize = fsp(6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -308,11 +309,11 @@ internal fun MainPageLcd(vm: ArrangerViewModel, s: UiState, modifier: Modifier) 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    vName, color = if (p.enabled) Color(0xFF4DB8FF) else Pal.dim, fontSize = fsp(8f), fontWeight = FontWeight.Bold,
+                                    vName, color = if (p.enabled) Color(0xFF8FD0FF) else Pal.dim, fontSize = fsp(8f), fontWeight = FontWeight.Bold,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    p.name + "   octave " + p.octave + "   vol " + (p.volume * 100).toInt(),
+                                    p.name.replace("RIGHT ", "R") + "   octave " + p.octave + "   vol " + (p.volume * 100).toInt(),
                                     color = Pal.silver, fontSize = fsp(6.3f), maxLines = 1, overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -415,7 +416,7 @@ private fun RightControls(vm: ArrangerViewModel, s: UiState, modifier: Modifier)
                     HwButton("3 KEY", Modifier.weight(1f).fillMaxHeight(), s.chordKeys == 3, Pal.green) { vm.setChordKeys(3) }
                 }
                 Row(Modifier.fillMaxWidth().weight(1f)) {
-                    val partNames = listOf("UPPER", "MIX 1", "MIX 2", "SPLIT")
+                    val partNames = listOf("R1", "R2", "R3", "LEFT")
                     for (pi in 0..3) {
                         val p = s.parts[pi]
                         HwButton(
